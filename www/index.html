@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOADING PLANS</title>
+<meta name="theme-color" content="#0b6e4f">
+<style>
+body{font-family:Arial;padding:0;background:#f2f2f2;margin:0}
+.top{background:#0b6e4f;color:white;padding:14px 12px;text-align:center;position:sticky;top:0;z-index:10}
+.top h2{margin:0;font-size:24px;letter-spacing:1px}
+.top p{margin:4px 0 10px;font-size:13px;opacity:0.9}
+.topBtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.topBtns button{width:auto;padding:10px 12px;font-size:12px;border-radius:20px}
+.btnSaved{background:white;color:#0b6e4f}.btnBackup{background:#1a5276}.btnAdd{background:#333;color:white}.btnDate{background:#ff9800;color:white}.btnUnfinished{background:#c0392b;color:white}
+.wrap{padding:12px}
+input,textarea,button,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
+button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointer}
+.card{background:white;padding:14px;border-radius:12px;margin:12px 0;box-shadow:0 1px 5px #ccc}
+.card.unfinished{border:2px solid #ff9800;border-left:8px solid #ff9800}
+.card.doneCard{border:1px solid #ddd;opacity:0.85}
+.bales{font-size:19px;font-weight:bold;color:#0b6e4f}
+.plate{font-size:15px;font-weight:bold;background:#0b6e4f;color:white;display:inline-block;padding:3px 8px;border-radius:6px;margin:2px}
+.del{background:#c0392b;margin-top:8px}
+.editBtn{background:#ff9800;margin-top:8px}
+.doneBtn{background:#0b6e4f;margin-top:8px}
+.undoBtn{background:#666;margin-top:8px}
+.small{color:#666;font-size:13px}
+.badge{display:inline-block;background:#e8f5e9;color:#0b6e4f;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:bold}
+.unfinishedBadge{background:#ff9800;color:white;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.doneBadge{background:#0b6e4f;color:white;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:100;overflow:auto}
+.modalBox{background:white;margin:5% auto 20px;padding:16px;border-radius:14px;width:92%;max-width:560px;position:relative}
+.closeBtn{background:#eee;color:#333;width:40px;position:absolute;right:10px;top:10px;padding:8px}
+.row{display:flex;gap:8px}.row button{flex:1}
+.dateBtn{background:#fff3cd;color:#333;border:1px solid #ff9800;text-align:left}
+.dateBtn.active{background:#ff9800;color:white}
+.calcPreview{background:#e8f5e9;padding:10px;border-radius:8px;font-weight:bold;margin:6px 0}
+.calcPreview.bad{background:#fde8e8;color:#c0392b}
+.editingBanner{background:#fff3cd;border:1px solid #ff9800;padding:10px;border-radius:8px;font-weight:bold;margin:6px 0;display:none}
+.homeHint{text-align:center;color:#666;font-size:13px;padding:10px}
+.sectionLabel{font-size:12px;font-weight:bold;color:#0b6e4f;margin-top:10px;text-transform:uppercase}
+.formulaSelect{background:#fff3cd;border:1px solid #ff9800;font-weight:bold}
+.fixBox{background:#fff3cd;border:2px solid #c0392b;padding:12px;border-radius:12px;margin:12px 0}
+</style>
+</head>
+<body>
+
+<div class="top">
+<h2>📦 LOADING PLANS</h2>
+<p>2kg = 12 bags | 1kg = 24 bags | 0.5kg = 24 bags</p>
+<div class="topBtns">
+<button class="btnAdd" onclick="openAddFormula()">➕ Add Formula</button>
+<button class="btnSaved" onclick="openModal('savedModal')">📋 Saved Formulas</button>
+<button class="btnDate" onclick="openModal('dateModal')">📅 By Date <span id="dateBadgeTop">0</span></button>
+<button class="btnUnfinished" onclick="showOnlyUnfinished()">⏳ Unfinished <span id="unfinishedBadgeTop">0</span></button>
+<button class="btnBackup" onclick="openModal('backupModal')">💾 Backup</button>
+</div>
+<div style="font-size:12px;margin-top:8px;opacity:0.9">✅ 100% OFFLINE - Saved on this phone</div>
+</div>
+
+<div class="wrap">
+<div class="fixBox"><b>🔧 FIX STUCK / DUPLICATE</b><div class="row"><button style="background:#ff9800" onclick="cleanDuplicates()">🧹 Clean Duplicates</button><button class="del" onclick="deleteAllByPlatePrompt()">🗑️ Delete By Plate</button></div></div>
+<div class="card">
+<b>🔍 Search Formula / Plate / Bay / Date</b>
+<input id="search" type="text" placeholder="Search by Plate e.g. KDQ 076M or Bales e.g. 1150" oninput="show()">
+<select id="searchType" onchange="show()"><option value="">All Types</option><option value="2kg">2kg Only</option><option value="1kg">1kg Only</option><option value="0.5kg">0.5kg Only</option><option value="All">All - 2kg + 1kg + 0.5kg</option></select>
+<select id="statusFilter" onchange="show()"><option value="">All Status - Unfinished on Top</option><option value="unfinished">⏳ Unfinished Only</option><option value="done">✅ Done Only</option></select>
+<p class="small">⏳ Unfinished trucks always show on top until you mark them Done. Works offline.</p>
+</div>
+<div class="card" id="searchResultsCard" style="display:none;border:2px solid #0b6e4f"><b>🎯 Search Results (Grouped)</b><div id="searchResults"></div><button style="background:#eee;color:#333" onclick="clearSearch()">Clear Search X</button></div>
+<div class="homeHint">👆 Use Search above, or tap <b>📋 Saved Formulas</b> / <b>📅 By Date</b> / <b>⏳ Unfinished</b></div>
+</div>
+
+<div id="dateModal" class="modal"><div class="modalBox"><button class="closeBtn" onclick="closeModal('dateModal')">X</button><h3>📅 By Date</h3><input id="dateFilter" type="date" onchange="showDates(this.value)"><div id="dateList"></div><div id="dateResults"></div></div></div>
+<div id="savedModal" class="modal"><div class="modalBox"><button class="closeBtn" onclick="closeModal('savedModal')">X</button><h3>📋 Saved Formulas <span class="badge" id="countBadge">0</span> <span class="unfinishedBadge" id="unfinishedBadge">0 unfinished</span></h3><div id="list"></div></div></div>
+
+<div id="backupModal" class="modal"><div class="modalBox"><button class="closeBtn" onclick="closeModal('backupModal')">X</button><h3>💾 Backup - Offline</h3><p class="small">Export = saves a backup file on this phone. Import = restores it on this or a new phone. No internet needed.</p><button onclick="exportBackup()">📤 EXPORT BACKUP FILE</button><p class="small"><b>Import:</b> Choose a backup file you exported before.</p><input id="importFile" type="file" accept=".json,application/json"><button onclick="importBackup()">📥 IMPORT BACKUP FILE</button><hr><button style="background:#c0392b" onclick="wipeAll()">🗑️ DELETE ALL DATA (Phone Only)</button></div></div>
+
+<div id="addModal" class="modal"><div class="modalBox"><button class="closeBtn" onclick="closeModal('addModal'); cancelEdit();">X</button><h3 id="addModalTitle">➕ Add New Formula</h3><div id="editingBanner" class="editingBanner" style="display:none">✏️ Editing</div><div class="sectionLabel">1. Bales First - Then Pick Formula</div><input id="bales" type="number" placeholder="Total Bales e.g. 1150" oninput="previewCalc(); updateAddFormulaDropdown();"><label class="small"><b>Saved formulas for this bales:</b></label><select id="savedFormulaSelect" class="formulaSelect" onchange="pickSavedFormula()"><option value="">-- First enter Number of Bales --</option></select><div id="savedFormulaHint" class="small">Enter bales to see saved formulas</div><div class="sectionLabel">2. Type</div><select id="type"><option value="2kg">2kg Only</option><option value="1kg">1kg Only</option><option value="0.5kg">0.5kg Only</option><option value="All">All - 2kg + 1kg + 0.5kg at once</option></select><div class="sectionLabel">3. Formula Details</div><input id="title" placeholder="Formula Name e.g. Ajab HBF"><textarea id="formula" rows="4" placeholder="Write formula e.g. 40+45*4+50*20" oninput="previewCalc()"></textarea><div id="calcPreview" class="calcPreview">Enter bales + formula to check if it adds up</div><div class="sectionLabel">4. Car / Loading Details</div><input id="plate" placeholder="Number Plate e.g. KDQ 076M"><label class="small"><b>Date (optional):</b></label><input id="date" type="date"><input id="bay" placeholder="Bay (optional) e.g. Bay 1"><input id="invoice" placeholder="Invoice (optional) e.g. INV 123"><label class="small"><b>Status:</b></label><select id="status"><option value="unfinished">⏳ Unfinished - Still Loading</option><option value="done">✅ Done - Loaded</option></select><button id="saveFormulaBtn" onclick="add()">+ SAVE FORMULA</button><button id="cancelEditBtn" style="background:#eee;color:#333;display:none" onclick="cancelEdit()">Cancel Edit - Add as New Instead</button></div></div>
+
+<script>
+let data=[]; let editingId=''; let selectedDate=''; let expandedGroups=new Set();
+function normalizeFormula(str){ return (str||'').toLowerCase().replace(/\s+/g,'').replace(/x/g,'*'); }
+function stableKey(d){ return ((d.plate||'').toUpperCase().trim())+'|'+(d.bales||'')+'|'+normalizeFormula(d.formula)+'|'+(d.date||'')+'|'+(d.type||''); }
+function openModal(id){document.getElementById(id).style.display='block'; if(id=='addModal') previewCalc(); if(id=='dateModal') showDates(selectedDate||'');}
+function closeModal(id){document.getElementById(id).style.display='none';}
+function clearSearch(){document.getElementById('search').value=''; document.getElementById('searchType').value=''; document.getElementById('statusFilter').value=''; show();}
+function showOnlyUnfinished(){ document.getElementById('statusFilter').value='unfinished'; document.getElementById('search').value=''; show(); openModal('savedModal'); }
+window.onclick=function(e){if(e.target.classList.contains('modal')) e.target.style.display='none';}
+function saveLocal(){ try{ localStorage.setItem('flourData',JSON.stringify({formulas:data,exportedAt:new Date().toISOString()})); }catch(e){ alert('Phone storage full! Delete old formulas'); } }
+function findById(id){ return data.findIndex(d=>d.id==id); }
+function cleanDuplicates(){ let seen=new Set(), out=[], removed=0; data.forEach(d=>{ d.id=stableKey(d); if(seen.has(d.id)){removed++; return;} seen.add(d.id); out.push(d); }); data=out; saveLocal(); show(); alert(removed==0?'✅ No duplicates - already clean':'🧹 Removed '+removed+' duplicate copy(s)'); }
+function deleteAllByPlatePrompt(){ let p=prompt('Enter plate to delete ALL entries for, e.g. KDQ 076M'); if(!p) return; deleteAllByPlate(p); }
+function deleteAllByPlate(plate){ let p=(plate||'').trim().toUpperCase(); let found=data.filter(d=>(d.plate||'').toUpperCase()==p); if(!found.length){alert('No car found: '+p); return;} data=data.filter(d=>(d.plate||'').toUpperCase()!=p); saveLocal(); show(); alert('🗑️ Deleted ALL '+p+' ('+found.length+' copies)'); }
+function formatDate(d){ if(!d) return ''; try{ let dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); }catch(e){return d;} }
+function calcFormulaTotal(f){ if(!f) return null; let lines=f.split('\n').map(l=>l.trim()).filter(l=>l.length>0); if(!lines.length) return null; let total=0,valid=0; for(let line of lines){ let expr=line.split('=')[0].toLowerCase().replace(/x/g,'*').replace(/[^0-9+\-*/().]/g,''); if(!expr||!/[0-9]/.test(expr)) continue; if(!/^[0-9+\-*/().\s]+$/.test(expr)) continue; try{ let v=Function('"use strict"; return ('+expr+')')(); if(typeof v==='number'&&isFinite(v)){total+=v;valid++;} }catch(e){return null;} } if(!valid) return null; return total; }
+function previewCalc(){ let b=document.getElementById('bales').value; let f=document.getElementById('formula').value; let box=document.getElementById('calcPreview'); if(!b||!f){box.innerHTML='Enter bales + formula to check if it adds up';box.className='calcPreview';return;} let total=calcFormulaTotal(f); if(total===null){box.innerHTML='Could not calculate - use numbers like 40+45*4+50*20';box.className='calcPreview bad';return;} if(Math.abs(total-parseFloat(b))<0.01){box.innerHTML='✅ Formula = '+total+' | Total Bales = '+b+' - MATCHES';box.className='calcPreview';} else {box.innerHTML='❌ Formula = '+total+' | Total Bales = '+b+' - DOES NOT MATCH';box.className='calcPreview bad';} }
+function updateAddFormulaDropdown(){ let bales=document.getElementById('bales').value.trim(); let sel=document.getElementById('savedFormulaSelect'); let hint=document.getElementById('savedFormulaHint'); if(!bales){sel.innerHTML='<option value="">-- First enter Number of Bales --</option>';hint.innerText='Enter bales to see saved formulas';return;} let seen=new Map(); data.filter(d=>d.bales==bales).forEach(d=>{let k=normalizeFormula(d.formula)+'|'+d.type; if(!seen.has(k)) seen.set(k,d);}); let uniques=[...seen.values()]; if(!uniques.length){sel.innerHTML='<option value="__new__">➕ + Add New Formula for '+bales+' bales</option>';hint.innerText='No saved formula - type new one';return;} sel.innerHTML='<option value="">-- Pick saved formula for '+bales+' bales ('+uniques.length+' unique) --</option>'+uniques.map(d=>`<option value="${d.formula.replace(/"/g,'&quot;')}">${d.title} | ${d.type} | ${d.formula}</option>`).join('')+'<option value="__new__">➕ + Add New Formula Instead</option>'; hint.innerText='Found '+uniques.length+' unique - pick one or add new'; }
+function pickSavedFormula(){ let sel=document.getElementById('savedFormulaSelect'); if(sel.value=='__new__'){document.getElementById('title').value='';document.getElementById('formula').value='';document.getElementById('title').focus();sel.value='';previewCalc();return;} if(sel.value){ let found=data.find(d=>d.formula==sel.value); document.getElementById('formula').value=sel.value; if(found){document.getElementById('title').value=found.title;document.getElementById('type').value=found.type||'2kg';} previewCalc(); } }
+function sortByStatus(list){ return [...list].sort((a,b)=>{ let sa=(a.status||'unfinished')=='unfinished'?0:1; let sb=(b.status||'unfinished')=='unfinished'?0:1; return sa-sb; }); }
+function groupFormulas(list){ let map=new Map(); list.forEach(d=>{ let key=d.bales+'|'+(d.type||'')+'|'+normalizeFormula(d.formula); if(!map.has(key)) map.set(key,{key:key,sample:d,items:[]}); map.get(key).items.push(d); }); let groups=[...map.values()]; groups.forEach(g=>{g.items=sortByStatus(g.items); g.unfinishedCount=g.items.filter(x=>(x.status||'unfinished')=='unfinished').length;}); groups.sort((a,b)=>b.unfinishedCount-a.unfinishedCount); return groups; }
+function groupedCard(g){ let d=g.sample; let count=g.items.length; let plates=[...new Set(g.items.map(x=>x.plate).filter(Boolean))]; let isOpen=expandedGroups.has(g.key); let platesHtml=plates.map(p=>`<span class="plate">${p}</span>`).join(' '); let unfinished=g.unfinishedCount; let statusLine=unfinished>0?`<span class="unfinishedBadge">⏳ ${unfinished} Unfinished</span> ${count-unfinished>0?`<span class="doneBadge">✅ ${count-unfinished} Done</span>`:''}`:`<span class="doneBadge">✅ All Done (${count})</span>`; let cardClass=unfinished>0?'unfinished':'doneCard'; let detailsHtml=''; if(isOpen){ detailsHtml=g.items.map(item=>{ let st=item.status||'unfinished'; let badge=st=='unfinished'?'<span class="unfinishedBadge">⏳ Unfinished</span>':'<span class="doneBadge">✅ Done</span>'; let markBtn=st=='unfinished'?`<button class="doneBtn" style="padding:8px" onclick="markDone('${encodeURIComponent(item.id)}')">✅ Mark Done</button>`:`<button class="undoBtn" style="padding:8px" onclick="markUnfinished('${encodeURIComponent(item.id)}')">↩️ Mark Unfinished</button>`; return `<div style="border:1px solid #eee;padding:8px;border-radius:8px;margin:4px 0"><b>${item.plate||'-'}</b> ${item.dateDisplay?`📅 ${item.dateDisplay}`:''} ${item.bay?`• Bay: ${item.bay}`:''} ${item.invoice?`• ${item.invoice}`:''} ${badge}<br><div class="row">${markBtn}<button class="editBtn" style="padding:8px" onclick="editFormula('${encodeURIComponent(item.id)}')">✏️ Edit</button><button class="del" style="padding:8px" onclick="delFormula('${encodeURIComponent(item.id)}')">Delete</button></div></div>`; }).join(''); } return `<div class="card ${cardClass}"><div class="bales">${d.bales} BALES - ${d.type}</div><b>${d.title}</b><p style="white-space:pre-wrap">${d.formula}</p>${statusLine} <span class="small">Used on ${count} car(s)</span><div style="margin:8px 0">${platesHtml}</div>${detailsHtml}<div class="row"><button style="background:#eee;color:#333;padding:8px" onclick="toggleGroup('${encodeURIComponent(g.key)}')">${isOpen?'Hide plates ▲':'Show all plates / Mark Done ▼'}</button>${unfinished>0?`<button class="doneBtn" style="padding:8px" onclick="markGroupDone('${encodeURIComponent(g.key)}')">✅ Mark All Done</button>`:''}</div></div>`; }
+function toggleGroup(enc){ let key=decodeURIComponent(enc); if(expandedGroups.has(key)) expandedGroups.delete(key); else expandedGroups.add(key); show(); }
+function markDone(enc){ let i=findById(decodeURIComponent(enc)); if(i<0) return; data[i].status='done'; saveLocal(); show(); }
+function markUnfinished(enc){ let i=findById(decodeURIComponent(enc)); if(i<0) return; data[i].status='unfinished'; saveLocal(); show(); }
+function markGroupDone(enc){ let key=decodeURIComponent(enc); let g=groupFormulas(data).find(x=>x.key==key); if(!g) return; g.items.forEach(item=>{ if((item.status||'unfinished')=='unfinished') item.status='done'; }); saveLocal(); show(); }
+function openAddFormula(){ editingId=''; document.getElementById('addModalTitle').innerText='➕ Add New Formula'; document.getElementById('editingBanner').style.display='none'; document.getElementById('saveFormulaBtn').innerText='+ SAVE FORMULA'; document.getElementById('cancelEditBtn').style.display='none'; document.getElementById('bales').value=''; document.getElementById('title').value=''; document.getElementById('formula').value=''; document.getElementById('plate').value=''; document.getElementById('bay').value=''; document.getElementById('invoice').value=''; document.getElementById('date').value=''; document.getElementById('type').value='2kg'; document.getElementById('status').value='unfinished'; document.getElementById('calcPreview').innerHTML='Enter bales + formula to check if it adds up'; document.getElementById('calcPreview').className='calcPreview'; updateAddFormulaDropdown(); openModal('addModal'); }
+function editFormula(enc){ let i=findById(decodeURIComponent(enc)); if(i<0) return; let d=data[i]; editingId=d.id; closeModal('savedModal'); closeModal('dateModal'); document.getElementById('addModalTitle').innerText='✏️ Edit Formula'; document.getElementById('editingBanner').style.display='block'; document.getElementById('editingBanner').innerText='✏️ Editing: '+d.title+' - '+d.bales+' Bales - '+d.plate; document.getElementById('saveFormulaBtn').innerText='💾 UPDATE FORMULA'; document.getElementById('cancelEditBtn').style.display='block'; document.getElementById('bales').value=d.bales; document.getElementById('type').value=d.type||'2kg'; document.getElementById('title').value=d.title; document.getElementById('formula').value=d.formula; document.getElementById('plate').value=d.plate||''; document.getElementById('date').value=d.date||''; document.getElementById('bay').value=d.bay||''; document.getElementById('invoice').value=d.invoice||''; document.getElementById('status').value=d.status||'unfinished'; updateAddFormulaDropdown(); openModal('addModal'); previewCalc(); }
+function cancelEdit(){ editingId=''; document.getElementById('addModalTitle').innerText='➕ Add New Formula'; document.getElementById('editingBanner').style.display='none'; document.getElementById('saveFormulaBtn').innerText='+ SAVE FORMULA'; document.getElementById('cancelEditBtn').style.display='none'; document.getElementById('bales').value=''; document.getElementById('title').value=''; document.getElementById('formula').value=''; document.getElementById('plate').value=''; document.getElementById('bay').value=''; document.getElementById('invoice').value=''; document.getElementById('date').value=''; closeModal('addModal'); }
+function add(){ let b=document.getElementById('bales').value.trim(); let ty=document.getElementById('type').value; let t=document.getElementById('title').value.trim(); let f=document.getElementById('formula').value.trim(); let plate=document.getElementById('plate').value.trim().toUpperCase(); let date=document.getElementById('date').value; let bay=document.getElementById('bay').value.trim(); let invoice=document.getElementById('invoice').value.trim(); let status=document.getElementById('status').value; if(!b||!t||!f){alert('Fill Bales, Title and Formula');return;} if(!plate){alert('Enter Number Plate');return;} let total=calcFormulaTotal(f); if(total===null){alert('Could not calculate formula');return;} if(Math.abs(total-parseFloat(b))>0.01){alert('❌ WILL NOT SAVE! Formula = '+total+' Bales = '+b);return;} let entry={bales:b,type:ty,title:t,formula:f,plate:plate,date:date||'',dateDisplay:date?formatDate(date):'',bay:bay||'',invoice:invoice,status:status}; entry.id=stableKey(entry); let dup=data.findIndex(d=>d.id==entry.id && d.id!==editingId); if(dup!==-1){alert('⚠️ Already saved for this plate + date!');return;} if(editingId){ let oi=findById(editingId); if(oi>=0) data.splice(oi,1); editingId=''; } data.unshift(entry); saveLocal(); show(); document.getElementById('bales').value='';document.getElementById('title').value='';document.getElementById('formula').value='';document.getElementById('plate').value='';document.getElementById('bay').value='';document.getElementById('invoice').value='';document.getElementById('date').value=''; document.getElementById('addModalTitle').innerText='➕ Add New Formula'; document.getElementById('editingBanner').style.display='none'; document.getElementById('saveFormulaBtn').innerText='+ SAVE FORMULA'; document.getElementById('cancelEditBtn').style.display='none'; closeModal('addModal'); }
+function showDates(filterDate){ if(filterDate!==undefined&&filterDate!=='') selectedDate=filterDate; else if(filterDate==='') selectedDate=''; let dates=[...new Set(data.map(d=>d.date).filter(Boolean))].sort().reverse(); let hasNoDate=data.some(d=>!d.date); document.getElementById('dateBadgeTop').innerText='('+dates.length+(hasNoDate?'+':'')+')'; let html=''; if(!dates.length&&!hasNoDate) html='<p>No dates yet.</p>'; else { dates.forEach(dt=>{ let count=data.filter(d=>d.date==dt).length; let tb=data.filter(d=>d.date==dt).reduce((s,d)=>s+parseInt(d.bales||0),0); let active=(selectedDate==dt)?'active':''; html+=`<button class="dateBtn ${active}" onclick="showDates('${dt}')">📅 ${formatDate(dt)} - ${count} - ${tb} bales</button>`; }); if(hasNoDate){ let count=data.filter(d=>!d.date).length; let tb=data.filter(d=>!d.date).reduce((s,d)=>s+parseInt(d.bales||0),0); let active=(selectedDate=='__NODATE__')?'active':''; html+=`<button class="dateBtn ${active}" onclick="showDates('__NODATE__')">📅 No Date - ${count} - ${tb} bales</button>`; } } document.getElementById('dateList').innerHTML=html; let resHtml=''; let sd=selectedDate; if(sd){ let items=sd=='__NODATE__'?data.filter(d=>!d.date):data.filter(d=>d.date==sd); if(!items.length) resHtml='<p>No formula</p>'; else { let title=sd=='__NODATE__'?'No Date':formatDate(sd); let unfinished=items.filter(d=>(d.status||'unfinished')=='unfinished').length; resHtml='<h4>📅 '+title+' - '+items.length+' car(s) • ⏳ '+unfinished+' unfinished</h4>'; groupFormulas(items).forEach(g=>{resHtml+=groupedCard(g);}); } } else resHtml='<p class="small">Tap a date above</p>'; document.getElementById('dateResults').innerHTML=resHtml; let inp=document.getElementById('dateFilter'); if(selectedDate&&selectedDate!='__NODATE__'&&inp.value!=selectedDate) inp.value=selectedDate; if(selectedDate=='') inp.value=''; }
+function show(){ let q=(document.getElementById('search').value||'').toLowerCase().trim(); let qt=document.getElementById('searchType').value; let st=document.getElementById('statusFilter').value; let unfinishedTotal=data.filter(d=>(d.status||'unfinished')=='unfinished').length; document.getElementById('unfinishedBadgeTop').innerText='('+unfinishedTotal+')'; document.getElementById('unfinishedBadge').innerText=unfinishedTotal+' unfinished'; document.getElementById('countBadge').innerText=data.length+' entries • '+groupFormulas(data).length+' unique'; let filteredForList=data.filter(d=>!st||(d.status||'unfinished')==st); let grouped=groupFormulas(filteredForList); let fHtml=''; if(!grouped.length) fHtml='<p>No formula for this filter.</p>'; grouped.forEach(g=>{fHtml+=groupedCard(g);}); document.getElementById('list').innerHTML=fHtml; showDates(selectedDate); if(q||qt||st){ document.getElementById('searchResultsCard').style.display='block'; let matchedF=data.filter(d=>{ let mq=!q||d.bales==q||d.title.toLowerCase().includes(q)||d.formula.toLowerCase().includes(q)||(d.plate||'').toLowerCase().includes(q)||(d.bay||'').toLowerCase().includes(q)||(d.dateDisplay||'').toLowerCase().includes(q)||(d.date||'').includes(q); let mt=!qt||qt=='All'||d.type==qt||d.type=='All'; let ms=!st||(d.status||'unfinished')==st; return mq&&mt&&ms; }); let html=''; if(matchedF.length>0){ html+='<b>📋 Found: '+groupFormulas(matchedF).length+' unique from '+matchedF.length+' entries</b>'; groupFormulas(matchedF).forEach(g=>{html+=groupedCard(g);}); } if(!matchedF.length) html='<p>No result</p>'; document.getElementById('searchResults').innerHTML=html; } else document.getElementById('searchResultsCard').style.display='none'; }
+function delFormula(enc){ let id=decodeURIComponent(enc); let i=findById(id); if(i<0) return; data.splice(i,1); saveLocal(); show(); }
+
+// --- BACKUP: EXPORT / IMPORT ---
+function exportBackup(){
+  let blob=new Blob([JSON.stringify({formulas:data,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  let d=new Date(); a.download='loading-plans-backup-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  alert('✅ Backup exported - '+data.length+' entries');
+}
+function importBackup(){
+  let file=document.getElementById('importFile').files[0]; if(!file){alert('Choose a backup file first');return;}
+  let reader=new FileReader();
+  reader.onload=function(){
+    try{
+      let parsed=JSON.parse(reader.result);
+      let incoming=parsed.formulas||(Array.isArray(parsed)?parsed:null);
+      if(!incoming) throw new Error('Bad file');
+      if(!confirm('Import '+incoming.length+' entries? This will MERGE with your current '+data.length+' entries (no duplicates).')) return;
+      let seen=new Set(data.map(d=>stableKey(d)));
+      let added=0;
+      incoming.forEach(g=>{ g.id=stableKey(g); if(!seen.has(g.id)){ seen.add(g.id); data.push(g); added++; } });
+      saveLocal(); show(); closeModal('backupModal');
+      alert('✅ Imported '+added+' new entries. Total now: '+data.length);
+    }catch(e){ alert('❌ That file is not a valid Loading Plans backup'); }
+  };
+  reader.readAsText(file);
+}
+function wipeAll(){ if(!confirm('Delete ALL '+data.length+' entries from this phone? Export backup first if you need it!')) return; if(!confirm('Are you SURE? This cannot be undone.')) return; data=[]; saveLocal(); show(); alert('🗑️ All deleted'); }
+
+// --- STARTUP: PHONE ONLY ---
+let local=null; try{ local=JSON.parse(localStorage.getItem('flourData')||'null'); }catch(e){ local=null; }
+if(local&&local.formulas){data=local.formulas;}
+else if(local&&Array.isArray(local)){data=local;}
+else{data=[{bales:"1220",type:"All",title:"Ajab HBF",formula:"40+45*4+50*20",plate:"KDQ 076M",date:"",dateDisplay:"",bay:"",invoice:"INV 123",status:"unfinished"}];}
+data.forEach(d=>{ d.id=stableKey(d); if(!d.status) d.status='unfinished'; });
+{ let s=new Set(), o=[]; data.forEach(d=>{ if(!s.has(d.id)){s.add(d.id); o.push(d);} }); data=o; }
+show();
+</script>
+</body>
+</html>
