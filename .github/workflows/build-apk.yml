@@ -15,21 +15,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Show files
+      - name: Install Capacitor 7 (pinned)
         run: |
-          ls -la
-          ls -la www/ || echo "no www folder"
-      - name: Install dependencies
-        run: |
-          npm install
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          rm -rf node_modules package-lock.json
+          npm install @capacitor/core@7.4.0 @capacitor/cli@7.4.0 @capacitor/android@7.4.0 --legacy-peer-deps
+          ls -la node_modules/@capacitor/android/
+          ls -la node_modules/@capacitor/android/capacitor/ || echo "STILL MISSING capacitor folder"
       - name: Use www folder as-is
         run: |
           mkdir -p www
-          if [ -f "index.html" ]; then cp index.html www/; echo "copied root index.html to www"; fi
-          if [ -f "www/index.html" ]; then echo "OK - www/index.html exists"; ls -lh www/index.html; else echo "ERROR - no www/index.html"; exit 1; fi
-          cp manifest.json www/ || true
-          cp sw.js www/ || true
+          if [ -f "index.html" ]; then cp index.html www/; fi
+          if [ -f "www/index.html" ]; then echo "OK - www/index.html exists"; else echo "ERROR - no www/index.html"; exit 1; fi
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Build Debug APK
