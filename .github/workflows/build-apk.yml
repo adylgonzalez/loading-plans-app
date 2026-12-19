@@ -19,24 +19,32 @@ jobs:
         run: |
           rm -rf node_modules package-lock.json
           npm install @capacitor/core@7.4.0 @capacitor/cli@7.4.0 @capacitor/android@7.4.0 --legacy-peer-deps
+      - name: Patch Capacitor for Gradle 9
+        run: |
+          grep -n "proguard" node_modules/@capacitor/android/capacitor/build.gradle || true
+          sed -i "s/getDefaultProguardFile('proguard-android.txt')/getDefaultProguardFile('proguard-android-optimize.txt')/g" node_modules/@capacitor/android/capacitor/build.gradle
+          sed -i 's/proguard-android.txt/proguard-android-optimize.txt/g' node_modules/@capacitor/android/capacitor/build.gradle
+          grep -n "proguard" node_modules/@capacitor/android/capacitor/build.gradle || true
       - name: Use www folder as-is
         run: |
           mkdir -p www
           if [ -f "index.html" ]; then cp index.html www/; fi
           if [ -f "www/index.html" ]; then echo "OK - www/index.html exists"; else echo "ERROR - no www/index.html"; exit 1; fi
-      - name: Force Gradle 8.11.1 for Capacitor 7
+      - name: Force Gradle 9.8.2 for AGP 9
         run: |
+          sed -i 's|gradle-.*-all.zip|gradle-9.8.2-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
           cat android/gradle/wrapper/gradle-wrapper.properties
-          sed -i 's|gradle-.*-all.zip|gradle-8.11.1-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
-          cat android/gradle/wrapper/gradle-wrapper.properties
-          rm -rf android/build android/app/build ~/.gradle/caches
       - name: Sync Capacitor
         run: npx cap sync android
+      - name: Patch Capacitor again after sync
+        run: |
+          sed -i "s/getDefaultProguardFile('proguard-android.txt')/getDefaultProguardFile('proguard-android-optimize.txt')/g" node_modules/@capacitor/android/capacitor/build.gradle || true
+          sed -i 's/proguard-android.txt/proguard-android-optimize.txt/g' node_modules/@capacitor/android/capacitor/build.gradle || true
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --warning-mode all
+          ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
