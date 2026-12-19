@@ -15,24 +15,28 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Install Capacitor 7 (pinned)
+      - name: Install Capacitor 7 pinned
         run: |
           rm -rf node_modules package-lock.json
           npm install @capacitor/core@7.4.0 @capacitor/cli@7.4.0 @capacitor/android@7.4.0 --legacy-peer-deps
-          ls -la node_modules/@capacitor/android/
-          ls -la node_modules/@capacitor/android/capacitor/ || echo "STILL MISSING capacitor folder"
       - name: Use www folder as-is
         run: |
           mkdir -p www
           if [ -f "index.html" ]; then cp index.html www/; fi
           if [ -f "www/index.html" ]; then echo "OK - www/index.html exists"; else echo "ERROR - no www/index.html"; exit 1; fi
+      - name: Force Gradle 8.11.1 for Capacitor 7
+        run: |
+          cat android/gradle/wrapper/gradle-wrapper.properties
+          sed -i 's|gradle-.*-all.zip|gradle-8.11.1-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
+          cat android/gradle/wrapper/gradle-wrapper.properties
+          rm -rf android/build android/app/build ~/.gradle/caches
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --warning-mode all
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
