@@ -1,53 +1,27 @@
-name: Build APK
+name: Diagnose Only - No Build
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 jobs:
-  build:
+  diag:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Install Capacitor latest
+      - name: DIAGNOSE
         run: |
-          rm -rf node_modules package-lock.json
-          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
-          npx cap --version
-          ls node_modules/@capacitor/android/capacitor/build.gradle && echo "FOUND exact failing file" || echo "NOT FOUND"
-      - name: Use www folder as-is
-        run: |
-          mkdir -p www
-          if [ -f "index.html" ]; then cp index.html www/; fi
-          if [ -f "www/index.html" ]; then echo "OK - www/index.html exists"; else echo "ERROR - no www/index.html"; exit 1; fi
-      - name: Sync Capacitor
-        run: npx cap sync android
-      - name: Patch EXACT failing file after sync
-        run: |
-          FILE="node_modules/@capacitor/android/capacitor/build.gradle"
-          echo "--- BEFORE ---"
-          grep -n "proguard" "$FILE" || true
-          sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" "$FILE"
-          echo "--- AFTER ---"
-          grep -n "proguard" "$FILE" || true
-          if grep -q "proguard-android\.txt" "$FILE"; then echo "PATCH FAILED - still has old txt"; exit 1; else echo "PATCH OK"; fi
-      - name: Force Gradle 9.8.2
-        run: |
-          sed -i 's|gradle-.*-all.zip|gradle-9.8.2-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
-          cat android/gradle/wrapper/gradle-wrapper.properties
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          echo "=== 1. REPO ROOT ==="
+          ls -la
+          echo "=== 2. package.json ==="
+          cat package.json || echo "NO package.json"
+          echo "=== 3. capacitor.config ==="
+          cat capacitor.config.ts 2>/dev/null || cat capacitor.config.json 2>/dev/null || cat capacitor.config.js 2>/dev/null || echo "NO capacitor config"
+          echo "=== 4. android/settings.gradle ==="
+          cat android/settings.gradle || echo "NO settings.gradle"
+          echo "=== 5. android/gradle wrapper ==="
+          cat android/gradle/wrapper/gradle-wrapper.properties || echo "NO wrapper"
+          echo "=== 6. www ==="
+          ls -la www/ || echo "NO www"
+          ls -lh www/index.html || echo "NO www/index.html"
+          echo "=== 7. android/app/build.gradle first 20 lines ==="
+          head -n 20 android/app/build.gradle || echo "NO app build.gradle"
+          echo "=== 8. android/build.gradle ==="
+          cat android/build.gradle || echo "NO android build.gradle"
