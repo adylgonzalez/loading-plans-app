@@ -1,0 +1,27 @@
+name: Diagnose Only - No Build
+on:
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: DIAGNOSE
+        run: |
+          echo "=== 1. REPO ROOT ==="
+          ls -la
+          echo "=== 2. package.json ==="
+          cat package.json || echo "NO package.json"
+          echo "=== 3. capacitor.config ==="
+          cat capacitor.config.ts 2>/dev/null || cat capacitor.config.json 2>/dev/null || cat capacitor.config.js 2>/dev/null || echo "NO capacitor config"
+          echo "=== 4. android/settings.gradle ==="
+          cat android/settings.gradle || echo "NO settings.gradle"
+          echo "=== 5. android/gradle wrapper ==="
+          cat android/gradle/wrapper/gradle-wrapper.properties || echo "NO wrapper"
+          echo "=== 6. www ==="
+          ls -la www/ || echo "NO www"
+          ls -lh www/index.html || echo "NO www/index.html"
+          echo "=== 7. android/app/build.gradle first 20 lines ==="
+          head -n 20 android/app/build.gradle || echo "NO app build.gradle"
+          echo "=== 8. android/build.gradle ==="
+          cat android/build.gradle || echo "NO android build.gradle"
