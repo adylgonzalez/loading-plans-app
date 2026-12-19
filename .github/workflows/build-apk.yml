@@ -15,15 +15,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install @capacitor/core @capacitor/cli @capacitor/android
       - name: Copy web files for Capacitor
         run: |
           mkdir -p www
-          cp index.html www/ || true
+          cp index.html www/
           cp manifest.json www/ || true
           cp sw.js www/ || true
-          cp formulas.json www/ || true
       - name: Sync Capacitor
-        run: npx cap sync android || true
+        run: npx cap sync android
       - name: Build Debug APK
         run: |
           cd android
