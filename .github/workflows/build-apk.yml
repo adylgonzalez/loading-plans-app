@@ -15,11 +15,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Install Capacitor 7 pinned
+      - name: Install Capacitor latest
         run: |
           rm -rf node_modules package-lock.json
-          npm install @capacitor/core@7.4.0 @capacitor/cli@7.4.0 @capacitor/android@7.4.0 --legacy-peer-deps
-          ls -la node_modules/@capacitor/android/
+          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
+          npx cap --version
+          ls node_modules/@capacitor/android/capacitor/build.gradle && echo "FOUND exact failing file" || echo "NOT FOUND"
       - name: Use www folder as-is
         run: |
           mkdir -p www
@@ -27,16 +28,16 @@ jobs:
           if [ -f "www/index.html" ]; then echo "OK - www/index.html exists"; else echo "ERROR - no www/index.html"; exit 1; fi
       - name: Sync Capacitor
         run: npx cap sync android
-      - name: Fix settings.gradle for Capacitor 7 + Patch proguard for Gradle 9
+      - name: Patch EXACT failing file after sync
         run: |
-          cat android/settings.gradle
-          sed -i "s|node_modules/@capacitor/android/capacitor|node_modules/@capacitor/android|g" android/settings.gradle
-          cat android/settings.gradle
-          ls -la node_modules/@capacitor/android/capacitor 2>&1 || echo "v7 has no capacitor subfolder - correct"
-          sed -i "s/getDefaultProguardFile('proguard-android.txt')/getDefaultProguardFile('proguard-android-optimize.txt')/g" node_modules/@capacitor/android/build.gradle || true
-          sed -i 's/proguard-android.txt/proguard-android-optimize.txt/g' node_modules/@capacitor/android/build.gradle || true
-          grep -n "proguard" node_modules/@capacitor/android/build.gradle || true
-      - name: Force Gradle 9.8.2 for AGP 9
+          FILE="node_modules/@capacitor/android/capacitor/build.gradle"
+          echo "--- BEFORE ---"
+          grep -n "proguard" "$FILE" || true
+          sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" "$FILE"
+          echo "--- AFTER ---"
+          grep -n "proguard" "$FILE" || true
+          if grep -q "proguard-android\.txt" "$FILE"; then echo "PATCH FAILED - still has old txt"; exit 1; else echo "PATCH OK"; fi
+      - name: Force Gradle 9.8.2
         run: |
           sed -i 's|gradle-.*-all.zip|gradle-9.8.2-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
           cat android/gradle/wrapper/gradle-wrapper.properties
