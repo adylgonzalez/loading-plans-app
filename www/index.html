@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LOADING PLANS</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b6e4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 body{font-family:Arial;padding:0;background:#f2f2f2;margin:0}
 .top{background:#0b6e4f;color:white;padding:14px 12px;text-align:center;position:sticky;top:0;z-index:10}
@@ -14,7 +16,7 @@ body{font-family:Arial;padding:0;background:#f2f2f2;margin:0}
 .top p.countRule{margin:0 0 10px;font-size:12px;background:rgba(255,255,255,0.15);padding:4px 8px;border-radius:6px;display:inline-block}
 .topBtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .topBtns button{width:auto;padding:10px 12px;font-size:12px;border-radius:20px}
-.btnSaved{background:white;color:#0b6e4f}.btnBackup{background:#1a5276}.btnAdd{background:#333;color:white}.btnDate{background:#ff9800;color:white}.btnUnfinished{background:#c0392b;color:white}.btnSync{background:#1a5276}
+.btnSaved{background:white;color:#0b6e4f}.btnSync{background:#1a5276}.btnAdd{background:#333;color:white}.btnDate{background:#ff9800;color:white}.btnUnfinished{background:#c0392b;color:white}
 .wrap{padding:12px}
 input,textarea,button,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
 button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointer}
@@ -23,7 +25,7 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 .card.doneCard{border:1px solid #ddd;opacity:0.85}
 .bales{font-size:19px;font-weight:bold;color:#0b6e4f}
 .plate{font-size:15px;font-weight:bold;background:#0b6e4f;color:white;display:inline-block;padding:3px 8px;border-radius:6px;margin:2px}
-.truckType{font-size:12px;font-weight:bold;background:#1a5276;color:white;display:inline-block;padding:3px 8px;border-radius:12px;margin:2px}
+.truckType{display:inline-block;background:#1a5276;color:#fff;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:bold;margin:2px}
 .del{background:#c0392b;margin-top:8px}
 .editBtn{background:#ff9800;margin-top:8px}
 .doneBtn{background:#0b6e4f;margin-top:8px}
@@ -38,15 +40,14 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 .closeBtn{background:#eee;color:#333;width:40px;position:absolute;right:10px;top:10px;padding:8px}
 .row{display:flex;gap:8px}.row button{flex:1}
 .settingsRow{display:flex;gap:6px;align-items:center}.settingsRow input{flex:1}.settingsRow button{width:48px}.eye{background:#666}
-.dateBtn{background:#fff3cd;color:#333;border:1px solid #ff9800;text-align:left}
-.dateBtn.active{background:#ff9800;color:white}
+.detail{font-size:14px;line-height:1.6}
+.dateBadge{display:inline-block;background:#ff9800;color:white;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
 .calcPreview{background:#e8f5e9;padding:10px;border-radius:8px;font-weight:bold;margin:6px 0}
 .calcPreview.bad{background:#fde8e8;color:#c0392b}
 .editingBanner{background:#fff3cd;border:1px solid #ff9800;padding:10px;border-radius:8px;font-weight:bold;margin:6px 0;display:none}
 .homeHint{text-align:center;color:#666;font-size:13px;padding:10px}
 .sectionLabel{font-size:12px;font-weight:bold;color:#0b6e4f;margin-top:10px;text-transform:uppercase}
 .formulaSelect{background:#fff3cd;border:1px solid #ff9800;font-weight:bold}
-.fixBox{background:#fff3cd;border:2px solid #c0392b;padding:12px;border-radius:12px;margin:12px 0}
 .offlineBar{background:#c0392b;color:white;text-align:center;padding:8px;font-size:13px;font-weight:bold;display:none}
 .checkRow{display:flex;gap:8px;align-items:center;background:#fff3cd;border:1px solid #ff9800;border-radius:8px;padding:8px;margin:6px 0;flex-wrap:wrap}
 .checkRow label{flex:1;display:flex;gap:6px;align-items:center;font-weight:bold;font-size:15px;cursor:pointer;min-width:80px}
@@ -63,10 +64,29 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 .notesBox{background:#fff3cd;padding:6px 8px;border-radius:6px;margin:4px 0;font-size:13px}
 .breakdownChip{display:inline-block;background:#e8f5e9;color:#0b6e4f;padding:3px 8px;border-radius:12px;font-size:12px;margin:2px;font-weight:bold}
 .docChip{display:inline-block;background:#e3f2fd;color:#1565c0;padding:3px 8px;border-radius:12px;font-size:12px;margin:2px}
+
+/* ---------- Calendar ---------- */
+.calNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.calNav button{width:46px;padding:8px;margin:0;font-size:18px;flex:0 0 46px}
+.calNav .lbl{font-weight:bold;color:#0b6e4f;font-size:16px;text-align:center;flex:1}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.calDow{text-align:center;font-size:11px;font-weight:bold;color:#0b6e4f;padding:4px 0}
+.calDay{position:relative;text-align:center;padding:12px 0;border-radius:8px;background:#f7f7f7;border:1px solid #eee;font-size:14px;cursor:pointer;user-select:none}
+.calDay.blank{background:transparent;border:none;cursor:default}
+.calDay.has{background:#e8f5e9;color:#0b6e4f;font-weight:bold;border-color:#0b6e4f}
+.calDay.sel{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
+.calDay .cnt{position:absolute;top:2px;right:4px;font-size:10px;background:#ff9800;color:#fff;border-radius:9px;padding:0 4px;line-height:14px}
+
+/* ---------- Formula list ---------- */
+.formulaItem{display:flex;flex-direction:column;gap:6px;border:1px solid #ddd;border-left:6px solid #0b6e4f;border-radius:10px;padding:10px;margin:8px 0;background:#fff}
+.formulaItem .fText{font-size:19px;font-weight:bold;color:#0b6e4f;word-break:break-word}
+.formulaItem .fMeta{font-size:12px;color:#666}
+.truckHead{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<div id="offlineBar" class="offlineBar">📴 OFFLINE MODE - Saving to this phone only, will sync when back online</div>
+<div id="offlineBar" class="offlineBar">📴 OFFLINE MODE — Saving to this phone only, will sync when back online</div>
+
 <div class="top">
 <h2>📦 LOADING PLANS</h2>
 <p>2kg = 12 bags | 1kg = 24 bags | 0.5kg = 24 bags</p>
@@ -74,34 +94,56 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 <div class="topBtns">
 <button class="btnAdd" onclick="openAddFormula()">➕ Add Formula</button>
 <button class="btnSaved" onclick="openModal('savedModal')">📋 Saved Formulas</button>
-<button class="btnDate" onclick="openModal('dateModal')">📅 By Date <span id="dateBadgeTop">0</span></button>
-<button class="btnUnfinished" onclick="showOnlyUnfinished()">⏳ Unfinished <span id="unfinishedBadgeTop">0</span></button>
-<button class="btnBackup" onclick="openModal('backupModal')">💾 Backup</button>
-<button class="btnSync" onclick="openModal('syncModal')">☁️ GitHub Sync</button>
+<button class="btnDate" onclick="openModal('dateModal')">📅 By Date <span id="dateBadgeTop"></span></button>
+<button class="btnUnfinished" onclick="showOnlyUnfinished()">⏳ Unfinished <span id="unfinishedBadgeTop"></span></button>
+<button class="btnSync" onclick="openModal('syncModal')">☁️ Sync / Export</button>
 </div>
-<div id="syncStatus" style="font-size:12px;margin-top:8px;opacity:0.9">Ready - saved on this phone</div>
+<div id="syncStatus" style="font-size:12px;margin-top:8px;opacity:0.9">Ready — saved on this phone</div>
 </div>
+
 <div class="wrap">
-<div class="fixBox"><b>🔧 FIX STUCK / DUPLICATE</b><div class="row"><button style="background:#ff9800" onclick="cleanDuplicates()">🧹 Clean Duplicates</button><button class="del" onclick="deleteAllByPlatePrompt()">🗑️ Delete By Plate</button></div></div>
 <div class="card">
-<b>🔍 Search Formula / Plate / Bay / Date</b>
+<b>🔍 Search Truck / Plate / Formula / Bay / Date</b>
 <input id="search" type="text" placeholder="Search by Plate e.g. KDQ 076M or Bales e.g. 1220" oninput="show()">
 <select id="searchType" onchange="show()"><option value="">All Types</option><option value="2kg">2kg Only</option><option value="1kg">1kg Only</option><option value="0.5kg">0.5kg Only</option><option value="All">All - 2kg + 1kg + 0.5kg</option></select>
 <select id="statusFilter" onchange="show()"><option value="">All Status - Unfinished on Top</option><option value="unfinished">⏳ Unfinished Only</option><option value="done">✅ Done Only</option></select>
-<p class="small">⏳ Unfinished trucks always show on top until you mark them Done. Works offline.</p>
+<p class="small">🚛 Trucks &amp; their details live in <b>📅 By Date</b>. Formulas live in <b>📋 Saved Formulas</b>.</p>
 </div>
 <div class="card" id="searchResultsCard" style="display:none;border:2px solid #0b6e4f"><b>🎯 Search Results</b><div id="searchResults"></div><button style="background:#eee;color:#333" onclick="clearSearch()">Clear Search X</button></div>
-<div class="homeHint">👆 Use Search above, or tap <b>📋 Saved Formulas</b> / <b>📅 By Date</b> / <b>⏳ Unfinished</b></div>
+<div class="homeHint">👆 Tap <b>📅 By Date</b> for the calendar &amp; truck details, or <b>📋 Saved Formulas</b> for your formulas.</div>
 </div>
 
-<div id="dateModal" class="modal"><div class="modalBox"><button class="closeBtn" onclick="closeModal('dateModal')">X</button><h3>📅 By Date</h3><p class="small">Tap a date - unfinished on top. Trucks + full details show below.</p><input id="dateFilter" type="date" onchange="showDates(this.value)"><div id="dateList"></div>
-<div style="background:#e8f5e9;padding:10px;border-radius:8px;margin:10px 0"><b>📤 Export Truck List</b><div class="row"><input id="exportFrom" type="date"><input id="exportTo" type="date"></div><div class="row"><button class="sync" onclick="exportDailyCSV()">Export This Date</button><button class="sync" style="background:#333" onclick="exportPeriodCSV()">Export Period</button></div><p class="small">Daily = selected date only. Period = From to To. Downloads CSV.</p></div>
-<div id="dateResults"></div></div></div>
+<!-- ================= BY DATE (CALENDAR) ================= -->
+<div id="dateModal" class="modal"><div class="modalBox">
+<button class="closeBtn" onclick="closeModal('dateModal')">X</button>
+<h3>📅 By Date</h3>
+<div class="calNav">
+  <button onclick="calShift(-1)">‹</button>
+  <div class="lbl" id="calLabel"></div>
+  <button onclick="calShift(1)">›</button>
+</div>
+<div class="row"><button style="background:#eee;color:#333;padding:8px" onclick="calToday()">Today</button></div>
+<div class="cal" id="calGrid"></div>
+<div id="dateResults"></div>
+</div></div>
 
-<div id="savedModal" class="modal"><div class="modalBox"><button class="closeBtn" onclick="closeModal('savedModal')">X</button><h3>📋 Saved Formulas <span class="badge" id="countBadge">0</span> <span class="unfinishedBadge" id="unfinishedBadge">0 unfinished</span></h3><p class="small">Formulas only - no trucks here. Trucks are in By Date. Tap Use to load a formula. Example: 2kg 46*25</p><div id="list"></div></div></div>
+<!-- ================= SAVED FORMULAS ================= -->
+<div id="savedModal" class="modal"><div class="modalBox">
+<button class="closeBtn" onclick="closeModal('savedModal')">X</button>
+<h3>📋 Saved Formulas <span class="badge" id="countBadge">0</span></h3>
+<p class="small">Just the formulas — no trucks here.</p>
+<input id="formulaSearch" placeholder="Search formula e.g. 46*25 or 1400" oninput="renderFormulaList()">
+<div id="list"></div>
+</div></div>
 
-<div id="backupModal" class="modal"><div class="modalBox"><button class="closeBtn" onclick="closeModal('backupModal')">X</button><h3>💾 Backup - Offline</h3><p class="small">Export = saves a backup file on this phone. Import = restores it on this or a new phone. No internet needed.</p><button onclick="exportBackup()">📤 EXPORT BACKUP FILE</button><p class="small"><b>Import:</b> Choose a backup file you exported before.</p><input id="importFileBackup" type="file" accept=".json,application/json"><button onclick="importBackup()">📥 IMPORT BACKUP FILE</button><hr><button style="background:#c0392b" onclick="wipeAll()">🗑️ DELETE ALL DATA (Phone Only)</button></div></div>
+<!-- ================= UNFINISHED ================= -->
+<div id="unfinishedModal" class="modal"><div class="modalBox">
+<button class="closeBtn" onclick="closeModal('unfinishedModal')">X</button>
+<h3>⏳ Unfinished Trucks <span class="unfinishedBadge" id="unfinishedBadge2">0</span></h3>
+<div id="unfinishedList"></div>
+</div></div>
 
+<!-- ================= SYNC / EXPORT ================= -->
 <div id="syncModal" class="modal"><div class="modalBox">
 <button class="closeBtn" onclick="closeModal('syncModal')">X</button>
 <h3>☁️ GitHub Sync</h3>
@@ -109,146 +151,1171 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 <input id="ghUser" value="adylgonzalez">
 <input id="ghRepo" value="Loading-Plan">
 <div class="settingsRow"><input id="ghToken" type="password" placeholder="GitHub Token ghp_..." autocomplete="off"><button class="eye" onclick="toggleToken()">👁️</button></div>
-<div class="row"><button class="sync" onclick="saveSettings()">SAVE & SYNC</button><button class="sync" onclick="syncToGitHub()">SYNC NOW</button></div>
-<div class="sectionLabel" style="margin-top:16px">💾 Backup (works offline)</div>
+<div class="row"><button class="sync" onclick="saveSettings()">SAVE &amp; SYNC</button><button class="sync" onclick="syncToGitHub()">SYNC NOW</button></div>
+
+<div class="sectionLabel" style="margin-top:16px">📤 Export Trucks by Period</div>
+<div class="row">
+  <input id="expFrom" type="date" style="flex:1;margin:6px 0">
+  <input id="expTo" type="date" style="flex:1;margin:6px 0">
+</div>
+<div class="row">
+  <button class="sync" style="background:#0b6e4f" onclick="exportPeriod('csv')">⬇️ CSV (Excel)</button>
+  <button class="sync" style="background:#555" onclick="exportPeriod('json')">⬇️ JSON</button>
+</div>
+<button class="sync" style="background:#ff9800;margin-top:6px" onclick="exportToday()">📅 Export Today's Trucks</button>
+
+<div class="sectionLabel" style="margin-top:16px">💾 Full Backup (works offline)</div>
 <div class="row" style="margin-top:6px">
-<button class="sync" style="background:#555" onclick="exportJSON()">⬇️ Export</button>
+<button class="sync" style="background:#555" onclick="exportJSON()">⬇️ Export All</button>
 <button class="sync" style="background:#555" onclick="document.getElementById('importFile').click()">⬆️ Import</button>
 </div>
 <input id="importFile" type="file" accept=".json,application/json" onchange="importJSON(this)" style="display:none">
 </div></div>
 
+<!-- ================= ADD / EDIT TRUCK ================= -->
 <div id="addModal" class="modal"><div class="modalBox">
 <button class="closeBtn" onclick="closeModal('addModal'); resetAddForm();">X</button>
 <h3 id="addModalTitle">➕ Add New Formula</h3>
 <div id="editingBanner" class="editingBanner" style="display:none">✏️ Editing</div>
+
 <div class="sectionLabel">1. Total Bales</div>
 <input id="bales" type="number" inputmode="numeric" step="1" placeholder="Total Bales e.g. 1400" oninput="onBalesInput()">
-<div class="sectionLabel">2. Type - Tick What Is Loading</div>
+
+<div class="sectionLabel">2. Type — Tick What Is Loading</div>
 <div class="checkRow">
-<label><input type="checkbox" id="type2kg" checked onchange="onTypeChange()"> 2kg</label>
-<label><input type="checkbox" id="type1kg" onchange="onTypeChange()"> 1kg</label>
-<label><input type="checkbox" id="type05kg" onchange="onTypeChange()"> 0.5kg</label>
+  <label><input type="checkbox" id="type2kg" checked onchange="onTypeChange()"> 2kg</label>
+  <label><input type="checkbox" id="type1kg" onchange="onTypeChange()"> 1kg</label>
+  <label><input type="checkbox" id="type05kg" onchange="onTypeChange()"> 0.5kg</label>
 </div>
 <div id="typeBreakdown"></div>
-<textarea id="loadingNotes" rows="2" placeholder="Optional notes - what is loading, instructions, etc." style="margin-top:6px"></textarea>
+<textarea id="loadingNotes" rows="2" placeholder="Optional notes — what is loading, instructions, etc." style="margin-top:6px"></textarea>
+
 <div class="sectionLabel">3. Saved Formula for this Bales + Type</div>
 <select id="savedFormulaSelect" class="formulaSelect" onchange="pickSavedFormula()"><option value="">-- Enter bales + pick type first --</option></select>
 <div id="savedFormulaHint" class="small">Enter bales and tick type to see saved formulas</div>
-<div class="sectionLabel">4. Formula Details - No Name, Just Formula e.g. 46*25</div>
-<textarea id="formula" rows="4" placeholder="Write formula e.g. 46*25 or 1200+400/2" oninput="previewCalc()"></textarea>
+
+<div class="sectionLabel">4. Formula Details</div>
+<textarea id="formula" rows="4" placeholder="Write formula e.g. 1200+400/2" oninput="previewCalc()"></textarea>
 <div id="calcPreview" class="calcPreview">Enter bales + formula to check if it adds up</div>
+
 <div class="sectionLabel">5. Car / Loading Details</div>
 <input id="plate" placeholder="Number Plate e.g. KDQ 076M">
 <label class="small"><b>Truck Type:</b></label>
-<select id="truckType"><option value="Semi Trailer">🚛 Semi Trailer</option><option value="10 Tonner">🚚 10 Tonner</option><option value="Wagon">🚐 Wagon</option><option value="Canter">🛻 Canter</option><option value="Other">Other</option></select>
+<select id="truckType">
+  <option value="">-- Select truck type --</option>
+  <option value="Semi Trailer">Semi Trailer</option>
+  <option value="10 Tonner">10 Tonner</option>
+  <option value="Wagon">Wagon</option>
+  <option value="Canter">Canter</option>
+  <option value="Pickup">Pickup</option>
+  <option value="Other">Other</option>
+</select>
 <label class="small"><b>Date &amp; Time (time auto-fills):</b></label>
 <div class="row">
-<input id="date" type="date" onchange="autoFillTime()" style="flex:2;margin:6px 0">
-<input id="time" type="time" style="flex:1;margin:6px 0">
+  <input id="date" type="date" onchange="autoFillTime()" style="flex:2;margin:6px 0">
+  <input id="time" type="time" style="flex:1;margin:6px 0">
 </div>
 <input id="bay" placeholder="Bay (optional) e.g. Bay 1">
 <input id="loaders" placeholder="Loaders (optional) e.g. John, Peter">
+
 <div class="sectionLabel">6. Order Type / Documents</div>
 <div class="docRow">
-<label><input type="checkbox" id="docInvoice" onchange="toggleDocFields()"> 📄 Invoice</label>
-<label><input type="checkbox" id="docEmpty" onchange="toggleDocFields()"> 📦 Empty Bales</label>
-<label><input type="checkbox" id="docSeals" onchange="toggleDocFields()"> 🔒 Seals</label>
+  <label><input type="checkbox" id="docInvoice" onchange="toggleDocFields()"> 📄 Invoice</label>
+  <label><input type="checkbox" id="docEmpty" onchange="toggleDocFields()"> 📦 Empty Bales</label>
+  <label><input type="checkbox" id="docSeals" onchange="toggleDocFields()"> 🔒 Seals</label>
 </div>
 <div id="docInvoiceField" style="display:none"><input id="invoice" placeholder="Invoice number e.g. INV 123"></div>
 <div id="docEmptyField" style="display:none"><input id="emptyBales" type="number" inputmode="numeric" step="1" placeholder="Empty Bales quantity"></div>
 <div id="docSealsField" style="display:none"><input id="seals" placeholder="Seal numbers e.g. S1234, S5678"></div>
+
 <label class="small"><b>Status:</b></label>
 <select id="status"><option value="unfinished">⏳ Unfinished - Still Loading</option><option value="done">✅ Done - Loaded</option></select>
 <button id="saveFormulaBtn" onclick="add()">+ SAVE FORMULA</button>
 <button id="cancelEditBtn" style="background:#eee;color:#333;display:none" onclick="cancelEdit()">Cancel Edit - Add as New Instead</button>
 </div></div>
 
+<!-- ================= EDIT FORMULA TEMPLATE ================= -->
+<div id="editFormulaModal" class="modal"><div class="modalBox">
+<button class="closeBtn" onclick="closeModal('editFormulaModal')">X</button>
+<h3>✏️ Edit Formula</h3>
+<p class="small" id="efCount"></p>
+
+<div class="sectionLabel">Total Bales</div>
+<input id="efBales" type="number" inputmode="numeric" step="1" oninput="updateEfPreview()">
+
+<div class="sectionLabel">Type</div>
+<div class="checkRow">
+  <label><input type="checkbox" id="ef2kg" onchange="updateEfPreview()"> 2kg</label>
+  <label><input type="checkbox" id="ef1kg" onchange="updateEfPreview()"> 1kg</label>
+  <label><input type="checkbox" id="ef05kg" onchange="updateEfPreview()"> 0.5kg</label>
+</div>
+
+<div class="sectionLabel">Formula</div>
+<textarea id="efFormula" rows="3" placeholder="e.g. 46*25" oninput="updateEfPreview()"></textarea>
+<div id="efPreview" class="calcPreview">Enter formula</div>
+
+<div class="row">
+  <button onclick="saveFormulaEdit()">💾 SAVE FORMULA</button>
+  <button style="background:#eee;color:#333" onclick="closeModal('editFormulaModal')">Cancel</button>
+</div>
+</div></div>
+
 <script>
-function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+/* ============================ Helpers ============================ */
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => (
+    { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+  ));
+}
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const b64encode = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64decode = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 function normalizeFormula(str){ return (str || '').toLowerCase().replace(/\s+/g, '').replace(/x/g, '*'); }
-function norm(s){ return (s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
-function entryKey(d){ return normalizeFormula(d.formula || '') + '|' + norm(d.plate || '') + '|' + (d.date || ''); }
-function stableKey(d){ return norm(d.plate || '') + '|' + (d.bales || '') + '|' + normalizeFormula(d.formula) + '|' + (d.date || '') + '|' + (d.type || ''); }
-function formatDate(d){ if(!d) return ''; try{ const dt = new Date(d + 'T00:00:00'); return dt.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); }catch(e){ return d; } }
-function formatDateTime(date, time){ if(!date) return ''; const dStr = formatDate(date); return time ? dStr + ' ' + time : dStr; }
+function entryKey(d){ return normalizeFormula(d.formula || '') + '|' + (d.plate || '') + '|' + (d.date || ''); }
+
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function formatDate(d){
+  if(!d) return '';
+  try{
+    const dt = new Date(d + 'T00:00:00');
+    return dt.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+  }catch(e){ return d; }
+}
+function formatDateTime(date, time){
+  if(!date) return '';
+  const dStr = formatDate(date);
+  return time ? dStr + ' ' + time : dStr;
+}
+function typeLabel(t){
+  if(!t) return '2kg';
+  if(t === 'All') return '2kg+1kg+0.5kg';
+  return t;
+}
+
+/* ============================ Connectivity ============================ */
 function isOnline(){ return navigator.onLine; }
-function updateOfflineUI(){ document.getElementById('offlineBar').style.display = isOnline() ? 'none' : 'block'; if(!isOnline()) document.getElementById('syncStatus').innerText = '📴 Offline - saved on this phone'; }
-window.addEventListener('online', () => { updateOfflineUI(); document.getElementById('syncStatus').innerText = 'Back online - syncing...'; syncToGitHub(); });
+function updateOfflineUI(){
+  document.getElementById('offlineBar').style.display = isOnline() ? 'none' : 'block';
+  if(!isOnline()) document.getElementById('syncStatus').innerText = '📴 Offline - saved on this phone';
+}
+window.addEventListener('online', () => {
+  updateOfflineUI();
+  document.getElementById('syncStatus').innerText = 'Back online - syncing...';
+  syncToGitHub();
+});
 window.addEventListener('offline', () => { updateOfflineUI(); });
-let data = []; let fileSha = null; let editingId = null; let selectedDate = ''; let expandedGroups = new Set(); let syncTimer;
-function openModal(id){ document.getElementById(id).style.display = 'block'; if(id === 'dateModal') showDates(selectedDate || ''); }
+
+/* ============================ State ============================ */
+let data = [];
+let fileSha = null;
+let editingId = null;
+let selectedDate = '';
+let expandedGroups = new Set();
+let syncTimer;
+let calY = new Date().getFullYear();
+let calM = new Date().getMonth();
+let formulaGroupsCache = [];
+let searchGroups = [];
+
+function openModal(id){
+  document.getElementById(id).style.display = 'block';
+  if(id === 'dateModal') showDates();
+  if(id === 'savedModal') renderFormulaList();
+  if(id === 'unfinishedModal') renderUnfinished();
+}
 function closeModal(id){ document.getElementById(id).style.display = 'none'; }
-function clearSearch(){ document.getElementById('search').value = ''; document.getElementById('searchType').value = ''; document.getElementById('statusFilter').value = ''; document.getElementById('searchResultsCard').style.display = 'none'; show(); }
-function showOnlyUnfinished(){ document.getElementById('statusFilter').value = 'unfinished'; document.getElementById('search').value = ''; show(); openModal('dateModal'); }
+function clearSearch(){
+  document.getElementById('search').value = '';
+  document.getElementById('searchType').value = '';
+  document.getElementById('statusFilter').value = '';
+  show();
+}
+function showOnlyUnfinished(){ openModal('unfinishedModal'); }
 window.onclick = function(e){ if(e.target.classList.contains('modal')) e.target.style.display = 'none'; };
-function toggleToken(){ const t = document.getElementById('ghToken'); t.type = t.type === 'password' ? 'text' : 'password'; }
-function getSettings(){ return { user: document.getElementById('ghUser').value.trim() || localStorage.getItem('ghUser') || '', repo: document.getElementById('ghRepo').value.trim() || 'Loading-Plan', token: document.getElementById('ghToken').value.trim() || localStorage.getItem('ghToken') || '' }; }
-async function saveSettings(){ const s = getSettings(); localStorage.setItem('ghUser', s.user); localStorage.setItem('ghRepo', s.repo); localStorage.setItem('ghToken', s.token); closeModal('syncModal'); if(!isOnline()){ updateOfflineUI(); return; } await loadFromGitHub(); await syncToGitHub(); }
-function loadSettings(){ document.getElementById('ghUser').value = localStorage.getItem('ghUser') || 'adylgonzalez'; document.getElementById('ghRepo').value = localStorage.getItem('ghRepo') || 'Loading-Plan'; document.getElementById('ghToken').value = localStorage.getItem('ghToken') || ''; }
+function toggleToken(){
+  const t = document.getElementById('ghToken');
+  t.type = t.type === 'password' ? 'text' : 'password';
+}
+
+/* ============================ Settings / Sync ============================ */
+function getSettings(){
+  return {
+    user: document.getElementById('ghUser').value.trim() || localStorage.getItem('ghUser') || '',
+    repo: document.getElementById('ghRepo').value.trim() || 'Loading-Plan',
+    token: document.getElementById('ghToken').value.trim() || localStorage.getItem('ghToken') || ''
+  };
+}
+async function saveSettings(){
+  const s = getSettings();
+  localStorage.setItem('ghUser', s.user);
+  localStorage.setItem('ghRepo', s.repo);
+  localStorage.setItem('ghToken', s.token);
+  closeModal('syncModal');
+  if(!isOnline()){ updateOfflineUI(); return; }
+  await loadFromGitHub();
+  await syncToGitHub();
+}
+function loadSettings(){
+  document.getElementById('ghUser').value = localStorage.getItem('ghUser') || 'adylgonzalez';
+  document.getElementById('ghRepo').value = localStorage.getItem('ghRepo') || 'Loading-Plan';
+  document.getElementById('ghToken').value = localStorage.getItem('ghToken') || '';
+}
 function updateSyncStatus(msg){ document.getElementById('syncStatus').innerText = msg; }
-function saveLocal(){ try{ localStorage.setItem('flourData', JSON.stringify({ formulas: data, exportedAt: new Date().toISOString() })); } catch(e){ alert('Phone storage full! Delete old formulas or export a backup.'); } }
-function scheduleSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(() => syncToGitHub(), 8000); }
-function cleanDuplicates(){ let seen = new Set(), out = [], removed = 0; data.forEach(d => { let k = stableKey(d); if(seen.has(k)){ removed++; return; } seen.add(k); out.push(d); }); data = out; saveLocal(); show(); alert(removed === 0 ? '✅ No duplicates - already clean' : '🧹 Removed ' + removed + ' duplicate copy(s)'); }
-function deleteAllByPlatePrompt(){ let p = prompt('Enter plate to delete ALL entries for, e.g. KDQ 076M'); if(!p) return; let pp = p.trim().toUpperCase(); let found = data.filter(d => (d.plate || '').toUpperCase() === pp); if(!found.length){ alert('No car found: ' + pp); return; } if(!confirm('Delete ALL ' + pp + ' (' + found.length + ' copies)?')) return; data = data.filter(d => (d.plate || '').toUpperCase() !== pp); saveLocal(); show(); alert('🗑️ Deleted ALL ' + pp); }
-function getCheckedTypes(){ const a = []; if(document.getElementById('type2kg').checked) a.push('2kg'); if(document.getElementById('type1kg').checked) a.push('1kg'); if(document.getElementById('type05kg').checked) a.push('0.5kg'); return a; }
-function getSelectedTypes(){ const a = getCheckedTypes(); if(a.length === 0) return '2kg'; if(a.length === 3) return 'All'; return a.join('+'); }
-function setTypes(t){ t = (t || '2kg').trim(); if(t === 'All'){ document.getElementById('type2kg').checked = true; document.getElementById('type1kg').checked = true; document.getElementById('type05kg').checked = true; return; } const parts = t.split('+').map(s => s.trim()); document.getElementById('type2kg').checked = parts.includes('2kg'); document.getElementById('type1kg').checked = parts.includes('1kg'); document.getElementById('type05kg').checked = parts.includes('0.5kg'); }
-function typeMatches(itemType, filter){ if(!filter) return true; if(filter === 'All') return true; if(!itemType) return false; if(itemType === 'All') return true; return itemType.split('+').map(s => s.trim()).includes(filter); }
-function typeEq(a, b){ if(a === b) return true; if(a === 'All' || b === 'All') return true; return false; }
-function renderTypeBreakdown(preset){ const box = document.getElementById('typeBreakdown'); const types = getCheckedTypes(); if(!types.length){ box.innerHTML = ''; return; } const existing = (preset && typeof preset === 'object') ? preset : getTypeBreakdownValues(); let html = '<div class="small" style="margin-top:6px"><b>What is loading — physical bags per type:</b> <span style="color:#0b6e4f">(0.5kg counts as half)</span></div>'; types.forEach(t => { const v = existing[t] != null ? existing[t] : ''; const ph = t === '0.5kg' ? 'Physical bags of 0.5kg (halved)' : 'Physical bags of ' + t; html += `<div class="breakdownRow"><span>${esc(t)}</span><input type="number" inputmode="numeric" step="1" class="breakdownInput" data-type="${esc(t)}" placeholder="${esc(ph)}" value="${esc(v)}" oninput="updateBreakdownSum()"></div>`; }); html += '<div id="breakdownSum" class="breakdownSum"></div>'; html += '<button style="background:#1a5276;padding:8px;font-size:13px;margin-top:6px" onclick="buildFormulaFromBreakdown()">🔄 Build formula from breakdown</button>'; box.innerHTML = html; updateBreakdownSum(); }
-function getTypeBreakdownValues(){ const vals = {}; document.querySelectorAll('.breakdownInput').forEach(inp => { const v = inp.value.trim(); if(v) vals[inp.dataset.type] = v; }); return vals; }
-function updateBreakdownSum(){ const el = document.getElementById('breakdownSum'); if(!el) return; const vals = getTypeBreakdownValues(); if(!Object.keys(vals).length){ el.className = 'breakdownSum'; el.innerHTML = ''; return; } let countedSum = 0; const eqParts = []; Object.entries(vals).forEach(([type, v]) => { const n = parseFloat(v) || 0; if(type === '0.5kg'){ const c = n / 2; countedSum += c; eqParts.push(`${n}×0.5=${c}`); } else { countedSum += n; eqParts.push(String(n)); } }); const bales = parseFloat(document.getElementById('bales').value) || 0; const eqn = eqParts.join(' + '); const hint = `<span style="font-weight:normal;font-size:12px;display:block;margin-top:2px">${eqn} = ${countedSum}</span>`; if(Math.abs(countedSum - bales) < 0.01){ el.className = 'breakdownSum ok'; el.innerHTML = '✅ Counted = ' + countedSum + ' — matches total bales' + hint; } else { el.className = 'breakdownSum warn'; el.innerHTML = '⚠️ Counted = ' + countedSum + ' vs total bales = ' + bales + hint; } }
-function buildFormulaFromBreakdown(){ const vals = getTypeBreakdownValues(); const keys = Object.keys(vals); if(!keys.length){ alert('Enter physical bags per type first'); return; } const parts = []; keys.forEach(type => { const n = parseFloat(vals[type]) || 0; if(!n) return; if(type === '0.5kg') parts.push(`${n}/2`); else parts.push(String(n)); }); if(!parts.length){ alert('Enter physical bags per type first'); return; } document.getElementById('formula').value = parts.join('+'); previewCalc(); }
-function onTypeChange(){ renderTypeBreakdown(); updateAddFormulaDropdown(); }
-function onBalesInput(){ previewCalc(); updateBreakdownSum(); updateAddFormulaDropdown(); }
-function autoFillTime(){ const date = document.getElementById('date').value; const timeEl = document.getElementById('time'); if(!date){ timeEl.value = ''; return; } if(!timeEl.value){ const now = new Date(); timeEl.value = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0'); } }
-function toggleDocFields(){ document.getElementById('docInvoiceField').style.display = document.getElementById('docInvoice').checked ? 'block' : 'none'; document.getElementById('docEmptyField').style.display = document.getElementById('docEmpty').checked ? 'block' : 'none'; document.getElementById('docSealsField').style.display = document.getElementById('docSeals').checked ? 'block' : 'none'; }
-function calcFormulaTotal(f){ if(!f) return null; const lines = f.split('\n').map(l => l.trim()).filter(Boolean); if(!lines.length) return null; const lastLine = lines[lines.length - 1]; const isSubtotal = /^(=|total\b)/i.test(lastLine); const body = isSubtotal ? lines.slice(0, -1) : lines; let total = 0, valid = 0; for(const line of body){ const expr = line.split('=')[0].toLowerCase().replace(/x/g, '*').replace(/[^0-9+\-*/().]/g, ''); if(!expr || !/[0-9]/.test(expr)) continue; try{ const v = Function('"use strict"; return (' + expr + ')')(); if(Number.isFinite(v)){ total += v; valid++; } }catch(e){ return null; } } if(!valid) return null; if(isSubtotal){ const declared = parseFloat(lastLine.replace(/[^0-9.]/g, '')); if(!isNaN(declared) && Math.abs(declared - total) < 0.01) return declared; return null; } return total; }
-function previewCalc(){ const b = document.getElementById('bales').value; const f = document.getElementById('formula').value; const box = document.getElementById('calcPreview'); if(!b || !f){ box.innerHTML = 'Enter bales + formula to check if it adds up'; box.className = 'calcPreview'; return; } const total = calcFormulaTotal(f); if(total === null){ box.innerHTML = 'Could not calculate - use numbers like 1200+400/2 or 46*25'; box.className = 'calcPreview bad'; return; } if(Math.abs(total - parseFloat(b)) < 0.01){ box.innerHTML = '✅ Formula = ' + total + ' | Total Bales = ' + b + ' - MATCHES'; box.className = 'calcPreview'; } else { box.innerHTML = '❌ Formula = ' + total + ' | Total Bales = ' + b + ' - DOES NOT MATCH'; box.className = 'calcPreview bad'; } }
-function updateAddFormulaDropdown(){ const bales = document.getElementById('bales').value.trim(); const sel = document.getElementById('savedFormulaSelect'); const hint = document.getElementById('savedFormulaHint'); const selType = getSelectedTypes(); if(!bales){ sel.innerHTML = '<option value="">-- First enter Number of Bales --</option>'; hint.innerText = 'Enter bales + pick type to see saved formulas'; return; } const matching = data.filter(d => d.bales == bales && typeEq(d.type, selType)); const seen = new Map(); matching.forEach(d => { const k = normalizeFormula(d.formula) + '|' + d.type; if(!seen.has(k)) seen.set(k, d); }); const uniques = [...seen.values()]; if(!uniques.length){ sel.innerHTML = '<option value="__new__">➕ + Add New Formula for ' + esc(bales) + ' bales (' + esc(selType) + ')</option>'; hint.innerText = 'No saved formula for ' + bales + ' bales + ' + selType + ' — type a new one'; return; } sel.innerHTML = '<option value="">-- Pick saved formula (' + uniques.length + ' matching ' + esc(selType) + ') --</option>' + uniques.map(d => `<option value="${esc(d.id)}">${esc(d.type)} | ${esc(d.formula)}</option>`).join('') + '<option value="__new__">➕ + Add New Formula Instead</option>'; hint.innerText = 'Found ' + uniques.length + ' matching ' + selType + ' — pick one or add new'; }
-function pickSavedFormula(){ const sel = document.getElementById('savedFormulaSelect'); if(sel.value === '__new__'){ document.getElementById('formula').value = ''; document.getElementById('formula').focus(); sel.value = ''; previewCalc(); return; } if(sel.value){ const i = findById(sel.value); if(i < 0) return; const found = data[i]; document.getElementById('formula').value = found.formula; setTypes(found.type || '2kg'); renderTypeBreakdown(found.typeBreakdown || null); previewCalc(); } }
-async function loadFromGitHub(){ if(!isOnline()){ updateOfflineUI(); return; } const s = getSettings(); if(!s.user || !s.token){ updateSyncStatus('Fill GitHub Sync - phone copy kept'); return; } try{ const controller = new AbortController(); setTimeout(() => controller.abort(), 8000); const res = await fetch(`https://api.github.com/repos/${s.user}/${s.repo}/contents/formulas.json`, { headers: { Authorization: 'token ' + s.token }, signal: controller.signal }); if(res.status === 404){ fileSha = null; updateSyncStatus('☁️ Ready — first save will create the file'); return; } if(!res.ok) throw new Error('GitHub ' + res.status); const json = await res.json(); fileSha = json.sha; const all = JSON.parse(b64decode(json.content.replace(/[\r\n]/g, ''))); const githubData = all.formulas || (Array.isArray(all) ? all : []); data.forEach(d => { if(!d.id) d.id = uid(); if(!d.updatedAt) d.updatedAt = 0; if(!d.status) d.status = 'unfinished'; }); githubData.forEach(g => { if(!g.id) g.id = uid(); if(!g.updatedAt) g.updatedAt = 0; if(!g.status) g.status = 'unfinished'; }); const merged = [...data]; githubData.forEach(g => { const k = entryKey(g); const idx = merged.findIndex(d => entryKey(d) === k); if(idx === -1) merged.push(g); else if((g.updatedAt || 0) > (merged[idx].updatedAt || 0)) merged[idx] = { ...merged[idx], ...g }; }); data = merged; saveLocal(); updateSyncStatus('✅ Synced: ' + data.length + ' formulas'); show(); } catch(e){ updateSyncStatus('📴 GitHub sync failed - using phone copy (not deleted)'); show(); } }
-async function syncToGitHub(){ if(!isOnline()){ updateOfflineUI(); return; } const s = getSettings(); if(!s.user || !s.token) return; try{ const controller = new AbortController(); setTimeout(() => controller.abort(), 10000); const getRes = await fetch(`https://api.github.com/repos/${s.user}/${s.repo}/contents/formulas.json`, { headers: { Authorization: 'token ' + s.token }, signal: controller.signal }); if(getRes.ok) fileSha = (await getRes.json()).sha; else if(getRes.status === 404) fileSha = null; const buildBody = () => { const body = { message: 'Update ' + new Date().toISOString(), content: b64encode(JSON.stringify({ formulas: data }, null, 2)) }; if(fileSha) body.sha = fileSha; return body; }; let res = await fetch(`https://api.github.com/repos/${s.user}/${s.repo}/contents/formulas.json`, { method: 'PUT', headers: { Authorization: 'token ' + s.token, 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody()), signal: controller.signal }); if(res.status === 409){ updateSyncStatus('⟳ Conflict — merging...'); await loadFromGitHub(); if(!fileSha) throw new Error('Conflict unresolved'); res = await fetch(`https://api.github.com/repos/${s.user}/${s.repo}/contents/formulas.json`, { method: 'PUT', headers: { Authorization: 'token ' + s.token, 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody()), signal: controller.signal }); } if(!res.ok) throw new Error('GitHub rejected ' + res.status); fileSha = (await res.json()).content.sha; updateSyncStatus('✅ Saved to GitHub + Phone'); } catch(e){ updateSyncStatus('📴 Saved on phone - GitHub will sync when online'); } }
+function saveLocal(){
+  try{ localStorage.setItem('flourData', JSON.stringify({ formulas: data })); }
+  catch(e){ alert('Phone storage full! Delete old formulas or export a backup.'); }
+}
+function scheduleSync(){
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => syncToGitHub(), 8000);
+}
+
+/* ============================ Types ============================ */
+function getCheckedTypes(){
+  const a = [];
+  if(document.getElementById('type2kg').checked) a.push('2kg');
+  if(document.getElementById('type1kg').checked) a.push('1kg');
+  if(document.getElementById('type05kg').checked) a.push('0.5kg');
+  return a;
+}
+function getSelectedTypes(){
+  const a = getCheckedTypes();
+  if(a.length === 0) return '2kg';
+  if(a.length === 3) return 'All';
+  return a.join('+');
+}
+function setTypes(t){
+  t = (t || '2kg').trim();
+  if(t === 'All'){
+    document.getElementById('type2kg').checked = true;
+    document.getElementById('type1kg').checked = true;
+    document.getElementById('type05kg').checked = true;
+    return;
+  }
+  const parts = t.split('+').map(s => s.trim());
+  document.getElementById('type2kg').checked = parts.includes('2kg');
+  document.getElementById('type1kg').checked = parts.includes('1kg');
+  document.getElementById('type05kg').checked = parts.includes('0.5kg');
+}
+function typeMatches(itemType, filter){
+  if(!filter) return true;
+  if(filter === 'All') return true;
+  if(!itemType) return false;
+  if(itemType === 'All') return true;
+  return itemType.split('+').map(s => s.trim()).includes(filter);
+}
+function typeEq(a, b){
+  if(a === b) return true;
+  if(a === 'All' || b === 'All') return true;
+  return false;
+}
+
+/* ============================ Type breakdown ============================ */
+function renderTypeBreakdown(preset){
+  const box = document.getElementById('typeBreakdown');
+  const types = getCheckedTypes();
+  if(!types.length){ box.innerHTML = ''; return; }
+
+  const existing = (preset && typeof preset === 'object') ? preset : getTypeBreakdownValues();
+  let html = '<div class="small" style="margin-top:6px"><b>What is loading — physical bags per type:</b> <span style="color:#0b6e4f">(0.5kg counts as half)</span></div>';
+  types.forEach(t => {
+    const v = existing[t] != null ? existing[t] : '';
+    const ph = t === '0.5kg' ? 'Physical bags of 0.5kg (halved)' : 'Physical bags of ' + t;
+    html += `<div class="breakdownRow">
+      <span>${esc(t)}</span>
+      <input type="number" inputmode="numeric" step="1" class="breakdownInput" data-type="${esc(t)}" placeholder="${esc(ph)}" value="${esc(v)}" oninput="updateBreakdownSum()">
+    </div>`;
+  });
+  html += '<div id="breakdownSum" class="breakdownSum"></div>';
+  html += '<button style="background:#1a5276;padding:8px;font-size:13px;margin-top:6px" onclick="buildFormulaFromBreakdown()">🔄 Build formula from breakdown</button>';
+  box.innerHTML = html;
+  updateBreakdownSum();
+}
+function getTypeBreakdownValues(){
+  const vals = {};
+  document.querySelectorAll('.breakdownInput').forEach(inp => {
+    const v = inp.value.trim();
+    if(v) vals[inp.dataset.type] = v;
+  });
+  return vals;
+}
+function updateBreakdownSum(){
+  const el = document.getElementById('breakdownSum');
+  if(!el) return;
+  const vals = getTypeBreakdownValues();
+  if(!Object.keys(vals).length){ el.className = 'breakdownSum'; el.innerHTML = ''; return; }
+
+  let countedSum = 0;
+  const eqParts = [];
+  Object.entries(vals).forEach(([type, v]) => {
+    const n = parseFloat(v) || 0;
+    if(type === '0.5kg'){
+      const c = n / 2;
+      countedSum += c;
+      eqParts.push(`${n}×0.5=${c}`);
+    } else {
+      countedSum += n;
+      eqParts.push(String(n));
+    }
+  });
+
+  const bales = parseFloat(document.getElementById('bales').value) || 0;
+  const eqn = eqParts.join(' + ');
+  const hint = `<span style="font-weight:normal;font-size:12px;display:block;margin-top:2px">${eqn} = ${countedSum}</span>`;
+  if(Math.abs(countedSum - bales) < 0.01){
+    el.className = 'breakdownSum ok';
+    el.innerHTML = '✅ Counted = ' + countedSum + ' — matches total bales' + hint;
+  } else {
+    el.className = 'breakdownSum warn';
+    el.innerHTML = '⚠️ Counted = ' + countedSum + ' vs total bales = ' + bales + hint;
+  }
+}
+function buildFormulaFromBreakdown(){
+  const vals = getTypeBreakdownValues();
+  const keys = Object.keys(vals);
+  if(!keys.length){ alert('Enter physical bags per type first'); return; }
+  const parts = [];
+  keys.forEach(type => {
+    const n = parseFloat(vals[type]) || 0;
+    if(!n) return;
+    if(type === '0.5kg') parts.push(`${n}/2`);
+    else parts.push(String(n));
+  });
+  if(!parts.length){ alert('Enter physical bags per type first'); return; }
+  document.getElementById('formula').value = parts.join('+');
+  previewCalc();
+}
+function onTypeChange(){
+  renderTypeBreakdown();
+  updateAddFormulaDropdown();
+}
+function onBalesInput(){
+  previewCalc();
+  updateBreakdownSum();
+  updateAddFormulaDropdown();
+}
+
+/* ============================ Auto time / Docs ============================ */
+function autoFillTime(){
+  const date = document.getElementById('date').value;
+  const timeEl = document.getElementById('time');
+  if(!date){ timeEl.value = ''; return; }
+  if(!timeEl.value){
+    const now = new Date();
+    timeEl.value = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  }
+}
+function toggleDocFields(){
+  document.getElementById('docInvoiceField').style.display = document.getElementById('docInvoice').checked ? 'block' : 'none';
+  document.getElementById('docEmptyField').style.display = document.getElementById('docEmpty').checked ? 'block' : 'none';
+  document.getElementById('docSealsField').style.display = document.getElementById('docSeals').checked ? 'block' : 'none';
+}
+
+/* ============================ Formula math ============================ */
+function calcFormulaTotal(f){
+  if(!f) return null;
+  const lines = f.split('\n').map(l => l.trim()).filter(Boolean);
+  if(!lines.length) return null;
+  const lastLine = lines[lines.length - 1];
+  const isSubtotal = /^(=|total\b)/i.test(lastLine);
+  const body = isSubtotal ? lines.slice(0, -1) : lines;
+  let total = 0, valid = 0;
+  for(const line of body){
+    const expr = line.split('=')[0].toLowerCase().replace(/x/g, '*').replace(/[^0-9+\-*/().]/g, '');
+    if(!expr || !/[0-9]/.test(expr)) continue;
+    try{
+      const v = Function('"use strict"; return (' + expr + ')')();
+      if(Number.isFinite(v)){ total += v; valid++; }
+    }catch(e){ return null; }
+  }
+  if(!valid) return null;
+  if(isSubtotal){
+    const declared = parseFloat(lastLine.replace(/[^0-9.]/g, ''));
+    if(!isNaN(declared) && Math.abs(declared - total) < 0.01) return declared;
+    return null;
+  }
+  return total;
+}
+function previewCalc(){
+  const b = document.getElementById('bales').value;
+  const f = document.getElementById('formula').value;
+  const box = document.getElementById('calcPreview');
+  if(!b || !f){ box.innerHTML = 'Enter bales + formula to check if it adds up'; box.className = 'calcPreview'; return; }
+  const total = calcFormulaTotal(f);
+  if(total === null){ box.innerHTML = 'Could not calculate - use numbers like 1200+400/2 or 40+45*4+50*20'; box.className = 'calcPreview bad'; return; }
+  if(Math.abs(total - parseFloat(b)) < 0.01){
+    box.innerHTML = '✅ Formula = ' + total + ' | Total Bales = ' + b + ' - MATCHES';
+    box.className = 'calcPreview';
+  } else {
+    box.innerHTML = '❌ Formula = ' + total + ' | Total Bales = ' + b + ' - DOES NOT MATCH';
+    box.className = 'calcPreview bad';
+  }
+}
+
+/* ============================ Saved formula picker ============================ */
+function updateAddFormulaDropdown(){
+  const bales = document.getElementById('bales').value.trim();
+  const sel = document.getElementById('savedFormulaSelect');
+  const hint = document.getElementById('savedFormulaHint');
+  const selType = getSelectedTypes();
+  if(!bales){
+    sel.innerHTML = '<option value="">-- First enter Number of Bales --</option>';
+    hint.innerText = 'Enter bales + pick type to see saved formulas';
+    return;
+  }
+  const matching = data.filter(d => d.bales == bales && typeEq(d.type, selType));
+  const seen = new Map();
+  matching.forEach(d => {
+    const k = normalizeFormula(d.formula) + '|' + d.type;
+    if(!seen.has(k)) seen.set(k, d);
+  });
+  const uniques = [...seen.values()];
+  if(!uniques.length){
+    sel.innerHTML = '<option value="__new__">➕ + Add New Formula for ' + esc(bales) + ' bales (' + esc(selType) + ')</option>';
+    hint.innerText = 'No saved formula for ' + bales + ' bales + ' + selType + ' — type a new one';
+    return;
+  }
+  sel.innerHTML =
+    '<option value="">-- Pick saved formula (' + uniques.length + ' matching ' + esc(selType) + ') --</option>' +
+    uniques.map(d => `<option value="${esc(d.id)}">${esc(d.formula)}</option>`).join('') +
+    '<option value="__new__">➕ + Add New Formula Instead</option>';
+  hint.innerText = 'Found ' + uniques.length + ' matching ' + selType + ' — pick one or add new';
+}
+function pickSavedFormula(){
+  const sel = document.getElementById('savedFormulaSelect');
+  if(sel.value === '__new__'){
+    document.getElementById('formula').value = '';
+    document.getElementById('formula').focus();
+    sel.value = '';
+    previewCalc();
+    return;
+  }
+  if(sel.value){
+    const i = findById(sel.value);
+    if(i < 0) return;
+    const found = data[i];
+    document.getElementById('formula').value = found.formula;
+    setTypes(found.type || '2kg');
+    renderTypeBreakdown(found.typeBreakdown || null);
+    previewCalc();
+  }
+}
+
+/* ============================ GitHub ============================ */
+async function loadFromGitHub(){
+  if(!isOnline()){ updateOfflineUI(); return; }
+  const s = getSettings();
+  if(!s.user || !s.token){ updateSyncStatus('Fill GitHub Sync - phone copy kept'); return; }
+  try{
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(
+      `https://api.github.com/repos/${s.user}/${s.repo}/contents/formulas.json`,
+      { headers: { Authorization: 'token ' + s.token }, signal: controller.signal }
+    );
+    if(res.status === 404){ fileSha = null; updateSyncStatus('☁️ Ready — first save will create the file'); return; }
+    if(!res.ok) throw new Error('GitHub ' + res.status);
+    const json = await res.json();
+    fileSha = json.sha;
+    const all = JSON.parse(b64decode(json.content.replace(/[\r\n]/g, '')));
+    const githubData = all.formulas || (Array.isArray(all) ? all : []);
+    data.forEach(d => { if(!d.id) d.id = uid(); if(!d.updatedAt) d.updatedAt = 0; if(!d.status) d.status = 'unfinished'; });
+    githubData.forEach(g => { if(!g.id) g.id = uid(); if(!g.updatedAt) g.updatedAt = 0; if(!g.status) g.status = 'unfinished'; });
+    const merged = [...data];
+    githubData.forEach(g => {
+      const k = entryKey(g);
+      const idx = merged.findIndex(d => entryKey(d) === k);
+      if(idx === -1) merged.push(g);
+      else if((g.updatedAt || 0) > (merged[idx].updatedAt || 0)) merged[idx] = { ...merged[idx], ...g };
+    });
+    data = merged;
+    saveLocal();
+    updateSyncStatus('✅ Synced: ' + data.length + ' trucks');
+    show();
+  } catch(e){
+    updateSyncStatus('📴 GitHub sync failed - using phone copy (not deleted)');
+    show();
+  }
+}
+async function syncToGitHub(){
+  if(!isOnline()){ updateOfflineUI(); return; }
+  const s = getSettings();
+  if(!s.user || !s.token) return;
+  try{
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 10000);
+    const getRes = await fetch(
+      `https://api.github.com/repos/${s.user}/${s.repo}/contents/formulas.json`,
+      { headers: { Authorization: 'token ' + s.token }, signal: controller.signal }
+    );
+    if(getRes.ok) fileSha = (await getRes.json()).sha;
+    else if(getRes.status === 404) fileSha = null;
+    const buildBody = () => {
+      const body = { message: 'Update ' + new Date().toISOString(), content: b64encode(JSON.stringify({ formulas: data }, null, 2)) };
+      if(fileSha) body.sha = fileSha;
+      return body;
+    };
+    let res = await fetch(
+      `https://api.github.com/repos/${s.user}/${s.repo}/contents/formulas.json`,
+      { method: 'PUT', headers: { Authorization: 'token ' + s.token, 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody()), signal: controller.signal }
+    );
+    if(res.status === 409){
+      updateSyncStatus('⟳ Conflict — merging...');
+      await loadFromGitHub();
+      if(!fileSha) throw new Error('Conflict unresolved');
+      res = await fetch(
+        `https://api.github.com/repos/${s.user}/${s.repo}/contents/formulas.json`,
+        { method: 'PUT', headers: { Authorization: 'token ' + s.token, 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody()), signal: controller.signal }
+      );
+    }
+    if(!res.ok) throw new Error('GitHub rejected ' + res.status);
+    fileSha = (await res.json()).content.sha;
+    updateSyncStatus('✅ Saved to GitHub + Phone');
+  } catch(e){
+    updateSyncStatus('📴 Saved on phone - GitHub will sync when online');
+  }
+}
+
+/* ============================ Rendering ============================ */
 function findById(id){ return data.findIndex(d => d.id === id); }
-function sortByStatus(list){ return [...list].sort((a, b) => { const sa = (a.status || 'unfinished') === 'unfinished' ? 0 : 1; const sb = (b.status || 'unfinished') === 'unfinished' ? 0 : 1; return sa - sb; }); }
-function groupFormulas(list){ const map = new Map(); list.forEach(d => { const key = d.bales + '|' + (d.type || '') + '|' + normalizeFormula(d.formula); if(!map.has(key)) map.set(key, { key: key, sample: d, items: [] }); map.get(key).items.push(d); }); const groups = [...map.values()]; groups.forEach(g => { g.items = sortByStatus(g.items); g.unfinishedCount = g.items.filter(x => (x.status || 'unfinished') === 'unfinished').length; }); groups.sort((a, b) => b.unfinishedCount - a.unfinishedCount); return groups; }
-function extraInfoHtml(d){ let out = ''; if(d.typeBreakdown && typeof d.typeBreakdown === 'object'){ const parts = Object.entries(d.typeBreakdown).filter(([k,v]) => v).map(([k,v]) => { const n = parseFloat(v) || 0; if(k === '0.5kg'){ const c = n / 2; return `<span class="breakdownChip">0.5kg: ${esc(v)} (→ ${c})</span>`; } return `<span class="breakdownChip">${esc(k)}: ${esc(v)}</span>`; }); if(parts.length) out += '<div style="margin:4px 0"><b class="small">📊 What is loading:</b> ' + parts.join(' ') + '</div>'; } if(d.loadingNotes){ out += '<div class="notesBox">📝 ' + esc(d.loadingNotes) + '</div>'; } const docChips = []; if(d.docInvoice) docChips.push(`<span class="docChip">📄 ${esc(d.invoice || 'Invoice')}</span>`); if(d.docEmpty) docChips.push(`<span class="docChip">📦 Empty: ${esc(d.emptyBales || '-')}</span>`); if(d.docSeals) docChips.push(`<span class="docChip">🔒 ${esc(d.seals || 'Seals')}</span>`); if(docChips.length) out += '<div style="margin:4px 0">' + docChips.join(' ') + '</div>'; if(d.loaders) out += '<div class="small">👷 Loaders: ' + esc(d.loaders) + '</div>'; return out; }
-function savedFormulaCard(g){ const d = g.sample; const count = g.items.length; const encKey = encodeURIComponent(g.key); return `<div class="card"><div class="bales">${esc(d.bales)} BALES - ${esc(d.type)}</div><p style="white-space:pre-wrap;margin:6px 0;font-size:18px"><b>${esc(d.formula)}</b></p>${extraInfoHtml(d)}<div class="small">Used on ${count} truck(s)</div><div class="row"><button style="background:#0b6e4f;padding:8px" onclick="useFormulaEnc('${encKey}')">Use This Formula</button><button class="editBtn" style="padding:8px" onclick="editFormulaGroupEnc('${encKey}')">✏️ Edit Formula</button></div></div>`; }
-function useFormulaEnc(enc){ const key = decodeURIComponent(enc); const g = groupFormulas(data).find(x => x.key === key); if(!g) return; closeModal('savedModal'); resetAddForm(); document.getElementById('bales').value = g.sample.bales; setTypes(g.sample.type || '2kg'); renderTypeBreakdown(g.sample.typeBreakdown || null); document.getElementById('formula').value = g.sample.formula; updateAddFormulaDropdown(); openModal('addModal'); previewCalc(); }
-function editFormulaGroupEnc(enc){ const key = decodeURIComponent(enc); const g = groupFormulas(data).find(x => x.key === key); if(!g) return; const oldF = g.sample.formula; const newF = prompt('Edit formula for ' + g.sample.bales + ' bales (' + g.sample.type + '):', oldF); if(newF === null) return; const nf = newF.trim(); if(!nf) return; const total = calcFormulaTotal(nf); if(total === null){ alert('Could not calculate that formula'); return; } if(Math.abs(total - parseFloat(g.sample.bales)) > 0.01){ if(!confirm('Formula = ' + total + ' but Bales = ' + g.sample.bales + '. Save anyway?')) return; } const now = Date.now(); g.items.forEach(it => { it.formula = nf; it.updatedAt = now; }); saveLocal(); show(); scheduleSync(); alert('Formula updated for ' + g.items.length + ' truck(s)'); }
-function groupedCard(g){ const d = g.sample; const count = g.items.length; const plates = [...new Set(g.items.map(x => x.plate).filter(Boolean))]; const isOpen = expandedGroups.has(g.key); const platesHtml = plates.map(p => `<span class="plate">${esc(p)}</span>`).join(' '); const unfinished = g.unfinishedCount; const statusLine = unfinished > 0 ? `<span class="unfinishedBadge">⏳ ${unfinished} Unfinished</span> ${count - unfinished > 0 ? `<span class="doneBadge">✅ ${count - unfinished} Done</span>` : ''}` : `<span class="doneBadge">✅ All Done (${count})</span>`; const cardClass = unfinished > 0 ? 'unfinished' : 'doneCard'; let detailsHtml = ''; if(isOpen){ detailsHtml = g.items.map(item => { const st = item.status || 'unfinished'; const badge = st === 'unfinished' ? '<span class="unfinishedBadge">⏳ Unfinished</span>' : '<span class="doneBadge">✅ Done</span>'; const markBtn = st === 'unfinished' ? `<button class="doneBtn" style="padding:8px" onclick="markDone('${esc(item.id)}')">✅ Mark Done</button>` : `<button class="undoBtn" style="padding:8px" onclick="markUnfinished('${esc(item.id)}')">↩️ Mark Unfinished</button>`; return `<div style="border:1px solid #eee;padding:8px;border-radius:8px;margin:4px 0"><b>${esc(item.plate) || '-'}</b> <span class="truckType">${esc(item.truckType || 'Semi Trailer')}</span> ${item.dateDisplay ? '📅 ' + esc(item.dateDisplay) : ''} ${item.bay ? '• Bay: ' + esc(item.bay) : ''} ${badge} ${extraInfoHtml(item)}<div class="row">${markBtn}<button class="editBtn" style="padding:8px" onclick="editFormula('${esc(item.id)}')">✏️ Edit</button><button class="del" style="padding:8px" onclick="delFormula('${esc(item.id)}')">Delete</button></div></div>`; }).join(''); } const encKey = encodeURIComponent(g.key); return `<div class="card ${cardClass}"><div class="bales">${esc(d.bales)} BALES - ${esc(d.type)}</div><p style="white-space:pre-wrap;margin:4px 0"><b>${esc(d.formula)}</b></p>${extraInfoHtml(d)}${statusLine} <span class="small">Used on ${count} car(s)</span><div style="margin:8px 0">${platesHtml}</div>${detailsHtml}<div class="row"><button style="background:#eee;color:#333;padding:8px" onclick="toggleGroupEnc('${encKey}')">Show all plates / Mark Done ▼</button>${unfinished > 0 ? `<button class="doneBtn" style="padding:8px" onclick="markGroupDoneEnc('${encKey}')">✅ Mark All Done</button>` : ''}</div></div>`; }
-function toggleGroup(key){ if(expandedGroups.has(key)) expandedGroups.delete(key); else expandedGroups.add(key); show(); }
-function toggleGroupEnc(enc){ toggleGroup(decodeURIComponent(enc)); }
-function markDone(id){ const i = findById(id); if(i < 0) return; data[i].status = 'done'; data[i].updatedAt = Date.now(); saveLocal(); show(); scheduleSync(); }
-function markUnfinished(id){ const i = findById(id); if(i < 0) return; data[i].status = 'unfinished'; data[i].updatedAt = Date.now(); saveLocal(); show(); scheduleSync(); }
-function markGroupDone(key){ if(!confirm('Mark ALL unfinished in this formula as Done?')) return; const g = groupFormulas(data).find(x => x.key === key); if(!g) return; const now = Date.now(); g.items.forEach(item => { if((item.status || 'unfinished') === 'unfinished'){ item.status = 'done'; item.updatedAt = now; } }); saveLocal(); show(); scheduleSync(); }
-function markGroupDoneEnc(enc){ markGroupDone(decodeURIComponent(enc)); }
-function delFormula(id){ const i = findById(id); if(i < 0) return; if(confirm('Delete this entry?')){ data.splice(i, 1); saveLocal(); show(); scheduleSync(); } }
-function resetAddForm(){ editingId = null; document.getElementById('addModalTitle').innerText = '➕ Add New Formula'; document.getElementById('editingBanner').style.display = 'none'; document.getElementById('saveFormulaBtn').innerText = '+ SAVE FORMULA'; document.getElementById('cancelEditBtn').style.display = 'none'; ['bales','formula','plate','bay','loaders','date','time','loadingNotes','invoice','emptyBales','seals'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; }); document.getElementById('truckType').value = 'Semi Trailer'; document.getElementById('docInvoice').checked = false; document.getElementById('docEmpty').checked = false; document.getElementById('docSeals').checked = false; toggleDocFields(); setTypes('2kg'); renderTypeBreakdown(); document.getElementById('status').value = 'unfinished'; document.getElementById('calcPreview').innerHTML = 'Enter bales + formula to check if it adds up'; document.getElementById('calcPreview').className = 'calcPreview'; updateAddFormulaDropdown(); }
+
+function sortByStatus(list){
+  return [...list].sort((a, b) => {
+    const sa = (a.status || 'unfinished') === 'unfinished' ? 0 : 1;
+    const sb = (b.status || 'unfinished') === 'unfinished' ? 0 : 1;
+    return sa - sb;
+  });
+}
+function groupFormulas(list){
+  const map = new Map();
+  list.forEach(d => {
+    const key = d.bales + '|' + (d.type || '') + '|' + normalizeFormula(d.formula);
+    if(!map.has(key)) map.set(key, { key: key, sample: d, items: [] });
+    map.get(key).items.push(d);
+  });
+  const groups = [...map.values()];
+  groups.forEach(g => {
+    g.items = sortByStatus(g.items);
+    g.unfinishedCount = g.items.filter(x => (x.status || 'unfinished') === 'unfinished').length;
+  });
+  groups.sort((a, b) => b.unfinishedCount - a.unfinishedCount);
+  return groups;
+}
+
+function extraInfoHtml(d){
+  let out = '';
+  if(d.typeBreakdown && typeof d.typeBreakdown === 'object'){
+    const parts = Object.entries(d.typeBreakdown).filter(([k,v]) => v).map(([k,v]) => {
+      const n = parseFloat(v) || 0;
+      if(k === '0.5kg'){
+        const c = n / 2;
+        return `<span class="breakdownChip">0.5kg: ${esc(v)} (→ ${c})</span>`;
+      }
+      return `<span class="breakdownChip">${esc(k)}: ${esc(v)}</span>`;
+    });
+    if(parts.length) out += '<div style="margin:4px 0"><b class="small">📊 What is loading:</b> ' + parts.join(' ') + '</div>';
+  }
+  if(d.loadingNotes){
+    out += '<div class="notesBox">📝 ' + esc(d.loadingNotes) + '</div>';
+  }
+  const docChips = [];
+  if(d.docInvoice) docChips.push(`<span class="docChip">📄 ${esc(d.invoice || 'Invoice')}</span>`);
+  if(d.docEmpty) docChips.push(`<span class="docChip">📦 Empty: ${esc(d.emptyBales || '-')}</span>`);
+  if(d.docSeals) docChips.push(`<span class="docChip">🔒 ${esc(d.seals || 'Seals')}</span>`);
+  if(docChips.length) out += '<div style="margin:4px 0">' + docChips.join(' ') + '</div>';
+  if(d.loaders) out += '<div class="small">👷 Loaders: ' + esc(d.loaders) + '</div>';
+  return out;
+}
+
+/* ---------- Truck card (used in By Date + Unfinished) ---------- */
+function truckCard(item, n){
+  const st = item.status || 'unfinished';
+  const badge = st === 'unfinished' ? '<span class="unfinishedBadge">⏳ Unfinished</span>' : '<span class="doneBadge">✅ Done</span>';
+  const cardClass = st === 'unfinished' ? 'unfinished' : 'doneCard';
+  const markBtn = st === 'unfinished'
+    ? `<button class="doneBtn" style="padding:8px" onclick="markDone('${esc(item.id)}')">✅ Mark Done</button>`
+    : `<button class="undoBtn" style="padding:8px" onclick="markUnfinished('${esc(item.id)}')">↩️ Mark Unfinished</button>`;
+  const dt = item.dateDisplay || formatDateTime(item.date, item.time);
+  return `<div class="card ${cardClass}">
+    <div class="truckHead">
+      <span class="bales">#${n} ${esc(item.plate) || '-'}</span>
+      ${badge}
+    </div>
+    <div style="margin:4px 0">
+      ${item.truckType ? `<span class="truckType">🚛 ${esc(item.truckType)}</span>` : ''}
+      <span class="badge">${esc(item.bales)} bales</span>
+      <span class="badge">${esc(typeLabel(item.type))}</span>
+    </div>
+    <p style="white-space:pre-wrap;margin:4px 0"><b>${esc(item.formula)}</b></p>
+    <div class="small">📅 ${esc(dt || 'No date')}${item.bay ? ' • Bay: ' + esc(item.bay) : ''}</div>
+    ${extraInfoHtml(item)}
+    <div class="row">${markBtn}
+      <button class="editBtn" style="padding:8px" onclick="editFormula('${esc(item.id)}')">✏️ Edit</button>
+      <button class="del" style="padding:8px" onclick="delFormula('${esc(item.id)}')">Delete</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- Grouped card (used in search results) ---------- */
+function groupedCard(g, idx){
+  const d = g.sample;
+  const count = g.items.length;
+  const plates = [...new Set(g.items.map(x => x.plate).filter(Boolean))];
+  const isOpen = expandedGroups.has(g.key);
+  const platesHtml = plates.map(p => `<span class="plate">${esc(p)}</span>`).join(' ');
+  const unfinished = g.unfinishedCount;
+  const statusLine = unfinished > 0
+    ? `<span class="unfinishedBadge">⏳ ${unfinished} Unfinished</span> ${count - unfinished > 0 ? `<span class="doneBadge">✅ ${count - unfinished} Done</span>` : ''}`
+    : `<span class="doneBadge">✅ All Done (${count})</span>`;
+  const cardClass = unfinished > 0 ? 'unfinished' : 'doneCard';
+
+  let detailsHtml = '';
+  if(isOpen){
+    detailsHtml = g.items.map(item => {
+      const st = item.status || 'unfinished';
+      const badge = st === 'unfinished' ? '<span class="unfinishedBadge">⏳ Unfinished</span>' : '<span class="doneBadge">✅ Done</span>';
+      const markBtn = st === 'unfinished'
+        ? `<button class="doneBtn" style="padding:8px" onclick="markDone('${esc(item.id)}')">✅ Mark Done</button>`
+        : `<button class="undoBtn" style="padding:8px" onclick="markUnfinished('${esc(item.id)}')">↩️ Mark Unfinished</button>`;
+      return `<div style="border:1px solid #eee;padding:8px;border-radius:8px;margin:4px 0">
+        <b>${esc(item.plate) || '-'}</b>
+        ${item.dateDisplay ? '📅 ' + esc(item.dateDisplay) : ''}
+        ${item.truckType ? '• 🚛 ' + esc(item.truckType) : ''}
+        ${item.bay ? '• Bay: ' + esc(item.bay) : ''}
+        ${badge}
+        ${extraInfoHtml(item)}
+        <div class="row">${markBtn}
+          <button class="editBtn" style="padding:8px" onclick="editFormula('${esc(item.id)}')">✏️ Edit</button>
+          <button class="del" style="padding:8px" onclick="delFormula('${esc(item.id)}')">Delete</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  return `<div class="card ${cardClass}">
+    <div class="bales">${esc(typeLabel(d.type))} ${esc(d.formula)}</div>
+    <p class="small" style="margin:2px 0">${esc(d.bales)} bales</p>
+    ${extraInfoHtml(d)}
+    ${statusLine} <span class="small">Used on ${count} truck(s)</span>
+    <div style="margin:8px 0">${platesHtml}</div>
+    ${detailsHtml}
+    <div class="row">
+      <button style="background:#eee;color:#333;padding:8px" onclick="toggleGroup(${idx})">Show all plates / Mark Done ▼</button>
+      ${unfinished > 0 ? `<button class="doneBtn" style="padding:8px" onclick="markGroupDone(${idx})">✅ Mark All Done</button>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ============================ Saved Formulas list (FORMULA ONLY) ============================ */
+function renderFormulaList(){
+  const q = (document.getElementById('formulaSearch').value || '').toLowerCase().trim();
+  const groups = groupFormulas(data);
+  formulaGroupsCache = groups.filter(g => {
+    if(!q) return true;
+    const d = g.sample;
+    return (d.formula || '').toLowerCase().includes(q)
+      || String(d.bales).includes(q)
+      || (d.type || '').toLowerCase().includes(q);
+  });
+
+  let html = '';
+  if(!formulaGroupsCache.length) html = '<p>No formula yet. Tap ➕ Add Formula to create one.</p>';
+  formulaGroupsCache.forEach((g, i) => {
+    const d = g.sample;
+    const cnt = g.items.length;
+    html += `<div class="formulaItem">
+      <div class="fText">${esc(typeLabel(d.type))} ${esc(d.formula)}</div>
+      <div class="fMeta">${esc(d.bales)} bales • used on ${cnt} truck${cnt > 1 ? 's' : ''}</div>
+      <div class="row">
+        <button class="doneBtn" style="padding:8px;font-size:13px;margin-top:0" onclick="useFormula(${i})">➕ Use</button>
+        <button class="editBtn" style="padding:8px;font-size:13px;margin-top:0" onclick="openEditFormula(${i})">✏️ Edit Formula</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('list').innerHTML = html;
+}
+
+function useFormula(idx){
+  const g = formulaGroupsCache[idx];
+  if(!g) return;
+  closeModal('savedModal');
+  openAddFormula();
+  document.getElementById('bales').value = g.sample.bales;
+  setTypes(g.sample.type || '2kg');
+  renderTypeBreakdown(g.sample.typeBreakdown || null);
+  document.getElementById('formula').value = g.sample.formula;
+  previewCalc();
+  updateAddFormulaDropdown();
+}
+
+/* ---------- Edit formula template ---------- */
+function openEditFormula(idx){
+  const g = formulaGroupsCache[idx];
+  if(!g) return;
+  editingFormulaKey = g.key;
+  const d = g.sample;
+  document.getElementById('efBales').value = d.bales;
+  document.getElementById('efFormula').value = d.formula;
+  const t = d.type || '2kg';
+  document.getElementById('ef2kg').checked = (t === 'All') || t.split('+').includes('2kg');
+  document.getElementById('ef1kg').checked = (t === 'All') || t.split('+').includes('1kg');
+  document.getElementById('ef05kg').checked = (t === 'All') || t.split('+').includes('0.5kg');
+  document.getElementById('efCount').innerText = 'This formula is used on ' + g.items.length + ' truck(s). Editing changes all of them.';
+  updateEfPreview();
+  openModal('editFormulaModal');
+}
+let editingFormulaKey = null;
+
+function getEfTypes(){
+  const a = [];
+  if(document.getElementById('ef2kg').checked) a.push('2kg');
+  if(document.getElementById('ef1kg').checked) a.push('1kg');
+  if(document.getElementById('ef05kg').checked) a.push('0.5kg');
+  if(!a.length) return '2kg';
+  if(a.length === 3) return 'All';
+  return a.join('+');
+}
+function updateEfPreview(){
+  const b = document.getElementById('efBales').value;
+  const f = document.getElementById('efFormula').value;
+  const box = document.getElementById('efPreview');
+  const total = calcFormulaTotal(f);
+  if(total === null){ box.className = 'calcPreview bad'; box.innerHTML = 'Could not calculate formula'; return; }
+  if(Math.abs(total - parseFloat(b)) < 0.01){ box.className = 'calcPreview'; box.innerHTML = '✅ Formula = ' + total + ' — matches ' + b + ' bales'; }
+  else { box.className = 'calcPreview bad'; box.innerHTML = '❌ Formula = ' + total + ' vs bales = ' + b; }
+}
+function saveFormulaEdit(){
+  const b = document.getElementById('efBales').value.trim();
+  const f = document.getElementById('efFormula').value.trim();
+  const ty = getEfTypes();
+  if(!b || !f){ alert('Fill bales and formula'); return; }
+  const total = calcFormulaTotal(f);
+  if(total === null){ alert('Could not calculate formula'); return; }
+  if(Math.abs(total - parseFloat(b)) > 0.01){ alert('❌ Formula = ' + total + ' but bales = ' + b); return; }
+  const g = groupFormulas(data).find(x => x.key === editingFormulaKey);
+  if(!g){ alert('Formula not found'); return; }
+  const now = Date.now();
+  g.items.forEach(it => { it.bales = b; it.type = ty; it.formula = f; it.updatedAt = now; });
+  saveLocal(); closeModal('editFormulaModal'); show(); scheduleSync();
+}
+
+/* ============================ Unfinished ============================ */
+function renderUnfinished(){
+  const items = data.filter(d => (d.status || 'unfinished') === 'unfinished')
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  let html = '';
+  if(!items.length) html = '<p>✅ No unfinished trucks.</p>';
+  items.forEach((it, i) => { html += truckCard(it, i + 1); });
+  document.getElementById('unfinishedList').innerHTML = html;
+}
+
+/* ============================ Calendar ============================ */
+function calShift(n){
+  calM += n;
+  if(calM < 0){ calM = 11; calY--; }
+  if(calM > 11){ calM = 0; calY++; }
+  showDates();
+}
+function calToday(){
+  const d = new Date();
+  calY = d.getFullYear(); calM = d.getMonth();
+  selectedDate = todayISO();
+  showDates();
+}
+function pickDate(iso){
+  selectedDate = iso;
+  showDates();
+}
+function showDates(){
+  const counts = {};
+  data.forEach(d => { if(d.date) counts[d.date] = (counts[d.date] || 0) + 1; });
+
+  const first = new Date(calY, calM, 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(calY, calM + 1, 0).getDate();
+  document.getElementById('calLabel').innerText = first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+  let html = '';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d => { html += `<div class="calDow">${d}</div>`; });
+  for(let i = 0; i < startDow; i++) html += '<div class="calDay blank"></div>';
+  for(let day = 1; day <= daysInMonth; day++){
+    const iso = calY + '-' + String(calM + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    const cnt = counts[iso] || 0;
+    const cls = 'calDay' + (cnt ? ' has' : '') + (selectedDate === iso ? ' sel' : '');
+    html += `<div class="${cls}" onclick="pickDate('${iso}')">${day}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+
+  const res = document.getElementById('dateResults');
+  if(!selectedDate){
+    res.innerHTML = '<p class="small">Tap a date to see the trucks loaded that day.</p>';
+    return;
+  }
+  const items = data.filter(d => d.date === selectedDate)
+    .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  if(!items.length){ res.innerHTML = '<p>No trucks on this date.</p>'; return; }
+
+  const totalBales = items.reduce((s, d) => s + parseInt(d.bales || 0), 0);
+  const unf = items.filter(d => (d.status || 'unfinished') === 'unfinished').length;
+  let out = `<h4>📅 ${esc(formatDate(selectedDate))} — ${items.length} truck(s) • ${totalBales} bales • ⏳ ${unf} unfinished</h4>`;
+  items.forEach((it, i) => { out += truckCard(it, i + 1); });
+  res.innerHTML = out;
+}
+
+/* ============================ Actions ============================ */
+function toggleGroup(idx){
+  const g = searchGroups[idx];
+  if(!g) return;
+  if(expandedGroups.has(g.key)) expandedGroups.delete(g.key);
+  else expandedGroups.add(g.key);
+  show();
+}
+function markDone(id){
+  const i = findById(id);
+  if(i < 0) return;
+  data[i].status = 'done';
+  data[i].updatedAt = Date.now();
+  saveLocal(); show(); scheduleSync();
+}
+function markUnfinished(id){
+  const i = findById(id);
+  if(i < 0) return;
+  data[i].status = 'unfinished';
+  data[i].updatedAt = Date.now();
+  saveLocal(); show(); scheduleSync();
+}
+function markGroupDone(idx){
+  const g = searchGroups[idx];
+  if(!g) return;
+  if(!confirm('Mark ALL unfinished in this formula as Done?')) return;
+  const now = Date.now();
+  g.items.forEach(item => {
+    if((item.status || 'unfinished') === 'unfinished'){ item.status = 'done'; item.updatedAt = now; }
+  });
+  saveLocal(); show(); scheduleSync();
+}
+function delFormula(id){
+  const i = findById(id);
+  if(i < 0) return;
+  if(confirm('Delete this truck entry?')){ data.splice(i, 1); saveLocal(); show(); scheduleSync(); }
+}
+
+/* ============================ Add / Edit truck ============================ */
+function resetAddForm(){
+  editingId = null;
+  document.getElementById('addModalTitle').innerText = '➕ Add New Formula';
+  document.getElementById('editingBanner').style.display = 'none';
+  document.getElementById('saveFormulaBtn').innerText = '+ SAVE FORMULA';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  ['bales','formula','plate','bay','loaders','loadingNotes','invoice','emptyBales','seals'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.value = '';
+  });
+  document.getElementById('truckType').value = '';
+  document.getElementById('docInvoice').checked = false;
+  document.getElementById('docEmpty').checked = false;
+  document.getElementById('docSeals').checked = false;
+  toggleDocFields();
+  setTypes('2kg');
+  renderTypeBreakdown();
+  document.getElementById('status').value = 'unfinished';
+  document.getElementById('date').value = todayISO();
+  document.getElementById('time').value = '';
+  autoFillTime();
+  document.getElementById('calcPreview').innerHTML = 'Enter bales + formula to check if it adds up';
+  document.getElementById('calcPreview').className = 'calcPreview';
+  updateAddFormulaDropdown();
+}
 function openAddFormula(){ resetAddForm(); openModal('addModal'); }
-function editFormula(id){ const i = findById(id); if(i < 0) return; const d = data[i]; editingId = id; closeModal('savedModal'); closeModal('dateModal'); document.getElementById('addModalTitle').innerText = '✏️ Edit Formula'; document.getElementById('editingBanner').style.display = 'block'; document.getElementById('editingBanner').innerText = '✏️ Editing: ' + d.bales + ' Bales - ' + (d.plate || ''); document.getElementById('saveFormulaBtn').innerText = '💾 UPDATE FORMULA'; document.getElementById('cancelEditBtn').style.display = 'block'; document.getElementById('bales').value = d.bales; document.getElementById('formula').value = d.formula; document.getElementById('plate').value = d.plate || ''; document.getElementById('truckType').value = d.truckType || 'Semi Trailer'; document.getElementById('bay').value = d.bay || ''; document.getElementById('loaders').value = d.loaders || ''; document.getElementById('date').value = d.date || ''; document.getElementById('time').value = d.time || ''; document.getElementById('loadingNotes').value = d.loadingNotes || ''; document.getElementById('status').value = d.status || 'unfinished'; document.getElementById('docInvoice').checked = !!d.docInvoice; document.getElementById('docEmpty').checked = !!d.docEmpty; document.getElementById('docSeals').checked = !!d.docSeals; document.getElementById('invoice').value = d.invoice || ''; document.getElementById('emptyBales').value = d.emptyBales || ''; document.getElementById('seals').value = d.seals || ''; toggleDocFields(); setTypes(d.type || '2kg'); renderTypeBreakdown(d.typeBreakdown || null); updateAddFormulaDropdown(); openModal('addModal'); previewCalc(); }
+
+function editFormula(id){
+  const i = findById(id);
+  if(i < 0) return;
+  const d = data[i];
+  editingId = id;
+  closeModal('savedModal'); closeModal('dateModal'); closeModal('unfinishedModal');
+  document.getElementById('addModalTitle').innerText = '✏️ Edit Truck / Formula';
+  document.getElementById('editingBanner').style.display = 'block';
+  document.getElementById('editingBanner').innerText = '✏️ Editing: ' + d.bales + ' Bales - ' + (d.plate || '');
+  document.getElementById('saveFormulaBtn').innerText = '💾 UPDATE FORMULA';
+  document.getElementById('cancelEditBtn').style.display = 'block';
+  document.getElementById('bales').value = d.bales;
+  document.getElementById('formula').value = d.formula;
+  document.getElementById('plate').value = d.plate || '';
+  document.getElementById('truckType').value = d.truckType || '';
+  document.getElementById('bay').value = d.bay || '';
+  document.getElementById('loaders').value = d.loaders || '';
+  document.getElementById('date').value = d.date || '';
+  document.getElementById('time').value = d.time || '';
+  document.getElementById('loadingNotes').value = d.loadingNotes || '';
+  document.getElementById('status').value = d.status || 'unfinished';
+  document.getElementById('docInvoice').checked = !!d.docInvoice;
+  document.getElementById('docEmpty').checked = !!d.docEmpty;
+  document.getElementById('docSeals').checked = !!d.docSeals;
+  document.getElementById('invoice').value = d.invoice || '';
+  document.getElementById('emptyBales').value = d.emptyBales || '';
+  document.getElementById('seals').value = d.seals || '';
+  toggleDocFields();
+  setTypes(d.type || '2kg');
+  renderTypeBreakdown(d.typeBreakdown || null);
+  updateAddFormulaDropdown();
+  openModal('addModal');
+  previewCalc();
+}
 function cancelEdit(){ resetAddForm(); closeModal('addModal'); }
-function add(){ const b = document.getElementById('bales').value.trim(); const ty = getSelectedTypes(); const f = document.getElementById('formula').value.trim(); const plate = document.getElementById('plate').value.trim(); const truckType = document.getElementById('truckType').value; const date = document.getElementById('date').value; const time = document.getElementById('time').value; const bay = document.getElementById('bay').value.trim(); const loaders = document.getElementById('loaders').value.trim(); const status = document.getElementById('status').value; const loadingNotes = document.getElementById('loadingNotes').value.trim(); const typeBreakdown = getTypeBreakdownValues(); const docInvoice = document.getElementById('docInvoice').checked; const docEmpty = document.getElementById('docEmpty').checked; const docSeals = document.getElementById('docSeals').checked; const invoice = docInvoice ? document.getElementById('invoice').value.trim() : ''; const emptyBales = docEmpty ? document.getElementById('emptyBales').value.trim() : ''; const seals = docSeals ? document.getElementById('seals').value.trim() : ''; if(!b || !f){ alert('Fill Bales and Formula'); return; } if(!plate){ alert('Enter Number Plate'); return; } const total = calcFormulaTotal(f); if(total === null){ alert('Could not calculate formula'); return; } if(Math.abs(total - parseFloat(b)) > 0.01){ alert('❌ WILL NOT SAVE! Formula = ' + total + ' Bales = ' + b); return; } const dup = data.findIndex(d => d.id !== editingId && normalizeFormula(d.formula) === normalizeFormula(f) && norm(d.plate) === norm(plate) && (d.date || '') === (date || '')); if(dup !== -1){ alert('⚠️ Already saved for this plate + date!'); return; } const fields = { bales: b, type: ty, formula: f, plate: plate, truckType: truckType, date: date || '', time: time || '', dateDisplay: date ? formatDateTime(date, time) : '', bay: bay || '', loaders: loaders || '', loadingNotes: loadingNotes || '', typeBreakdown: Object.keys(typeBreakdown).length ? typeBreakdown : null, docInvoice, docEmpty, docSeals, invoice, emptyBales, seals, status: status }; if(editingId){ const i = findById(editingId); if(i >= 0) data[i] = { ...data[i], ...fields, updatedAt: Date.now() }; editingId = null; } else { data.unshift({ id: uid(), updatedAt: Date.now(), ...fields }); } saveLocal(); show(); scheduleSync(); resetAddForm(); closeModal('addModal'); }
-function csvEscape(v){ const s = String(v ?? ''); return '"' + s.replace(/"/g, '""') + '"'; }
-function downloadCSV(rows, filename){ const header = ['Date','Time','Plate','Truck Type','Bales','Type','Formula','Bay','Loaders','Invoice','Empty Bales','Seals','Status','Notes']; const lines = [header.join(',')]; rows.forEach(d => { lines.push([d.date || '', d.time || '', d.plate || '', d.truckType || '', d.bales || '', d.type || '', d.formula || '', d.bay || '', d.loaders || '', d.invoice || '', d.emptyBales || '', d.seals || '', d.status || '', d.loadingNotes || ''].map(csvEscape).join(',')); }); const blob = new Blob([lines.join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
-function exportDailyCSV(){ if(!selectedDate || selectedDate === '__NODATE__'){ alert('Pick a date first in By Date'); return; } const items = sortByStatus(data.filter(d => d.date == selectedDate)); if(!items.length){ alert('No trucks on this date'); return; } downloadCSV(items, 'trucks-' + selectedDate + '.csv'); }
-function exportPeriodCSV(){ const from = document.getElementById('exportFrom').value; const to = document.getElementById('exportTo').value; if(!from || !to){ alert('Pick From and To dates'); return; } const items = sortByStatus(data.filter(d => d.date && d.date >= from && d.date <= to)); if(!items.length){ alert('No trucks in this period'); return; } downloadCSV(items, 'trucks-' + from + '-to-' + to + '.csv'); }
-function showDates(filterDate){ if(filterDate !== undefined && filterDate !== '') selectedDate = filterDate; else if(filterDate === '') selectedDate = ''; const dates = [...new Set(data.map(d => d.date).filter(Boolean))].sort().reverse(); const hasNoDate = data.some(d => !d.date); document.getElementById('dateBadgeTop').innerText = '(' + dates.length + (hasNoDate ? '+' : '') + ')'; let html = ''; if(!dates.length && !hasNoDate) html = '<p>No dates yet.</p>'; else { dates.forEach(dt => { const count = data.filter(d => d.date == dt).length; const tb = data.filter(d => d.date == dt).reduce((s, d) => s + parseInt(d.bales || 0), 0); const active = (selectedDate == dt) ? 'active' : ''; html += `<button class="dateBtn ${active}" onclick="showDates('${esc(dt)}')">📅 ${esc(formatDate(dt))} - ${count} - ${tb} bales</button>`; }); if(hasNoDate){ const count = data.filter(d => !d.date).length; const tb = data.filter(d => !d.date).reduce((s, d) => s + parseInt(d.bales || 0), 0); const active = (selectedDate == '__NODATE__') ? 'active' : ''; html += `<button class="dateBtn ${active}" onclick="showDates('__NODATE__')">📅 No Date - ${count} - ${tb} bales</button>`; } } document.getElementById('dateList').innerHTML = html; let resHtml = ''; if(selectedDate){ const items = selectedDate == '__NODATE__' ? data.filter(d => !d.date) : data.filter(d => d.date == selectedDate); if(!items.length) resHtml = '<p>No formula</p>'; else { const title = selectedDate == '__NODATE__' ? 'No Date' : formatDate(selectedDate); const unfinished = items.filter(d => (d.status || 'unfinished') === 'unfinished').length; resHtml = '<h4>📅 ' + esc(title) + ' - ' + items.length + ' car(s) • ⏳ ' + unfinished + ' unfinished</h4>'; const sorted = sortByStatus(items); sorted.forEach((item, n) => { const st = item.status || 'unfinished'; const badge = st === 'unfinished' ? '<span class="unfinishedBadge">⏳ Unfinished</span>' : '<span class="doneBadge">✅ Done</span>'; const cardClass = st === 'unfinished' ? 'unfinished' : 'doneCard'; const markBtn = st === 'unfinished' ? `<button class="doneBtn" style="padding:8px" onclick="markDone('${esc(item.id)}')">✅ Mark Done</button>` : `<button class="undoBtn" style="padding:8px" onclick="markUnfinished('${esc(item.id)}')">↩️ Mark Unfinished</button>`; resHtml += `<div class="card ${cardClass}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="bales">#${n+1} - ${esc(item.bales)} BALES - ${esc(item.type)}</span> ${badge}</div><p style="white-space:pre-wrap;margin:4px 0"><b>${esc(item.formula)}</b></p>${extraInfoHtml(item)}<div style="margin:6px 0"><span class="plate">${esc(item.plate) || '-'}</span> <span class="truckType">${esc(item.truckType || 'Semi Trailer')}</span></div><div class="small">${item.dateDisplay ? '📅 ' + esc(item.dateDisplay) : ''} ${item.bay ? '• Bay: ' + esc(item.bay) : ''}</div><div class="row">${markBtn}<button class="editBtn" style="padding:8px" onclick="editFormula('${esc(item.id)}')">✏️ Edit</button><button class="del" style="padding:8px" onclick="delFormula('${esc(item.id)}')">Delete</button></div></div>`; }); } } else resHtml = '<p class="small">Tap a date above</p>'; document.getElementById('dateResults').innerHTML = resHtml; const inp = document.getElementById('dateFilter'); if(selectedDate && selectedDate != '__NODATE__' && inp.value != selectedDate) inp.value = selectedDate; if(selectedDate === '') inp.value = ''; }
-function show(){ const qRaw = (document.getElementById('search').value || '').trim(); const q = qRaw.toLowerCase(); const nq = norm(qRaw); const qt = document.getElementById('searchType').value; const st = document.getElementById('statusFilter').value; const unfinishedTotal = data.filter(d => (d.status || 'unfinished') === 'unfinished').length; document.getElementById('unfinishedBadgeTop').innerText = '(' + unfinishedTotal + ')'; document.getElementById('unfinishedBadge').innerText = unfinishedTotal + ' unfinished'; document.getElementById('countBadge').innerText = data.length + ' entries • ' + groupFormulas(data).length + ' unique'; const filteredForList = data.filter(d => !st || (d.status || 'unfinished') === st); const grouped = groupFormulas(filteredForList); let fHtml = ''; if(!grouped.length) fHtml = '<p>No formula for this filter.</p>'; grouped.forEach(g => { fHtml += savedFormulaCard(g); }); document.getElementById('list').innerHTML = fHtml; showDates(selectedDate); if(q || qt || st){ document.getElementById('searchResultsCard').style.display = 'block'; const matchedF = data.filter(d => { const mq = !q || norm(d.bales).includes(nq) || norm(d.formula).includes(nq) || norm(d.plate).includes(nq) || norm(d.truckType).includes(nq) || (d.bay || '').toLowerCase().includes(q) || (d.loaders || '').toLowerCase().includes(q) || (d.loadingNotes || '').toLowerCase().includes(q) || (d.dateDisplay || '').toLowerCase().includes(q) || (d.date || '').includes(q); const mt = typeMatches(d.type, qt); const ms = !st || (d.status || 'unfinished') === st; return mq && mt && ms; }); let html = ''; if(matchedF.length > 0){ html += '<b>📋 Found: ' + matchedF.length + ' truck(s)</b>'; const sorted = sortByStatus(matchedF); sorted.forEach(item => { const st2 = item.status || 'unfinished'; const badge = st2 === 'unfinished' ? '<span class="unfinishedBadge">⏳ Unfinished</span>' : '<span class="doneBadge">✅ Done</span>'; const cardClass = st2 === 'unfinished' ? 'unfinished' : 'doneCard'; const markBtn = st2 === 'unfinished' ? `<button class="doneBtn" style="padding:8px" onclick="markDone('${esc(item.id)}')">✅ Mark Done</button>` : `<button class="undoBtn" style="padding:8px" onclick="markUnfinished('${esc(item.id)}')">↩️ Mark Unfinished</button>`; html += `<div class="card ${cardClass}"><div class="bales">${esc(item.bales)} BALES - ${esc(item.type)}</div><p><b>${esc(item.formula)}</b></p>${extraInfoHtml(item)}<div><span class="plate">${esc(item.plate)}</span> <span class="truckType">${esc(item.truckType || '')}</span> ${badge}</div><div class="small">${item.dateDisplay ? '📅 ' + esc(item.dateDisplay) : ''} ${item.bay ? '• Bay: ' + esc(item.bay) : ''}</div><div class="row">${markBtn}<button class="editBtn" style="padding:8px" onclick="editFormula('${esc(item.id)}')">✏️ Edit</button></div></div>`; }); } if(!matchedF.length) html = '<p>No result</p>'; document.getElementById('searchResults').innerHTML = html; } else { document.getElementById('searchResultsCard').style.display = 'none'; } }
-function exportJSON(){ const blob = new Blob([JSON.stringify({ formulas: data }, null, 2)], { type: 'application/json' }); const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `loading-plans-${new Date().toISOString().slice(0,10)}.json` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
-function importJSON(input){ const file = input.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = e => { try{ const parsed = JSON.parse(e.target.result); const incoming = parsed.formulas || (Array.isArray(parsed) ? parsed : []); incoming.forEach(g => { if(!g.id) g.id = uid(); if(!g.updatedAt) g.updatedAt = 0; if(!g.status) g.status = 'unfinished'; }); let added = 0, updated = 0; const merged = [...data]; incoming.forEach(g => { const k = entryKey(g); const idx = merged.findIndex(d => entryKey(d) === k); if(idx === -1){ merged.push(g); added++; } else if((g.updatedAt || 0) > (merged[idx].updatedAt || 0)){ merged[idx] = { ...merged[idx], ...g }; updated++; } }); data = merged; saveLocal(); show(); scheduleSync(); alert(`Imported: ${added} added, ${updated} updated (${incoming.length} total in file)`); } catch(err){ alert('Invalid JSON file: ' + err.message); } input.value = ''; }; reader.readAsText(file); }
-function exportBackup(){ let blob = new Blob([JSON.stringify({ formulas: data, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }); let a = document.createElement('a'); a.href = URL.createObjectURL(blob); let d = new Date(); a.download = 'loading-plans-backup-' + d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate() + '.json'; document.body.appendChild(a); a.click(); a.remove(); alert('✅ Backup exported - ' + data.length + ' entries'); }
-function importBackup(){ let file = document.getElementById('importFileBackup').files[0]; if(!file){ alert('Choose a backup file first'); return; } let reader = new FileReader(); reader.onload = function(){ try{ let parsed = JSON.parse(reader.result); let incoming = parsed.formulas || (Array.isArray(parsed) ? parsed : null); if(!incoming) throw new Error('Bad file'); if(!confirm('Import ' + incoming.length + ' entries? This will MERGE with your current ' + data.length + ' entries (no duplicates).')) return; let seen = new Set(data.map(d => stableKey(d))); let added = 0; incoming.forEach(g => { if(!g.id) g.id = uid(); let k = stableKey(g); if(!seen.has(k)){ seen.add(k); data.push(g); added++; } }); saveLocal(); show(); closeModal('backupModal'); alert('✅ Imported ' + added + ' new entries. Total now: ' + data.length); }catch(e){ alert('❌ That file is not a valid Loading Plans backup'); } }; reader.readAsText(file); }
-function wipeAll(){ if(!confirm('Delete ALL ' + data.length + ' entries from this phone? Export backup first if you need it!')) return; if(!confirm('Are you SURE? This cannot be undone.')) return; data = []; saveLocal(); show(); alert('🗑️ All deleted'); }
+
+function add(){
+  const b = document.getElementById('bales').value.trim();
+  const ty = getSelectedTypes();
+  const f = document.getElementById('formula').value.trim();
+  const plate = document.getElementById('plate').value.trim();
+  const truckType = document.getElementById('truckType').value;
+  const date = document.getElementById('date').value;
+  const time = document.getElementById('time').value;
+  const bay = document.getElementById('bay').value.trim();
+  const loaders = document.getElementById('loaders').value.trim();
+  const status = document.getElementById('status').value;
+  const loadingNotes = document.getElementById('loadingNotes').value.trim();
+  const typeBreakdown = getTypeBreakdownValues();
+
+  const docInvoice = document.getElementById('docInvoice').checked;
+  const docEmpty = document.getElementById('docEmpty').checked;
+  const docSeals = document.getElementById('docSeals').checked;
+  const invoice = docInvoice ? document.getElementById('invoice').value.trim() : '';
+  const emptyBales = docEmpty ? document.getElementById('emptyBales').value.trim() : '';
+  const seals = docSeals ? document.getElementById('seals').value.trim() : '';
+
+  if(!b || !f){ alert('Fill Bales and Formula'); return; }
+  if(!plate){ alert('Enter Number Plate'); return; }
+
+  const total = calcFormulaTotal(f);
+  if(total === null){ alert('Could not calculate formula'); return; }
+  if(Math.abs(total - parseFloat(b)) > 0.01){
+    alert('❌ WILL NOT SAVE! Formula = ' + total + ' Bales = ' + b);
+    return;
+  }
+
+  const dup = data.findIndex(d =>
+    d.id !== editingId &&
+    normalizeFormula(d.formula) === normalizeFormula(f) &&
+    d.plate === plate &&
+    (d.date || '') === (date || '')
+  );
+  if(dup !== -1){ alert('⚠️ Already saved for this plate + date!'); return; }
+
+  const fields = {
+    bales: b, type: ty, formula: f, plate: plate,
+    truckType: truckType || '',
+    date: date || '', time: time || '',
+    dateDisplay: date ? formatDateTime(date, time) : '',
+    bay: bay || '', loaders: loaders || '',
+    loadingNotes: loadingNotes || '',
+    typeBreakdown: Object.keys(typeBreakdown).length ? typeBreakdown : null,
+    docInvoice, docEmpty, docSeals,
+    invoice, emptyBales, seals,
+    status: status
+  };
+
+  if(editingId){
+    const i = findById(editingId);
+    if(i >= 0) data[i] = { ...data[i], ...fields, updatedAt: Date.now() };
+    editingId = null;
+  } else {
+    data.unshift({ id: uid(), updatedAt: Date.now(), ...fields });
+  }
+
+  saveLocal(); show(); scheduleSync();
+  resetAddForm();
+  closeModal('addModal');
+}
+
+/* ============================ Main render ============================ */
+function updateBadges(){
+  const u = data.filter(d => (d.status || 'unfinished') === 'unfinished').length;
+  const dates = new Set(data.map(d => d.date).filter(Boolean));
+  const groups = groupFormulas(data);
+  document.getElementById('unfinishedBadgeTop').innerText = '(' + u + ')';
+  document.getElementById('unfinishedBadge2').innerText = u;
+  document.getElementById('dateBadgeTop').innerText = '(' + dates.size + ')';
+  document.getElementById('countBadge').innerText = groups.length + ' formula' + (groups.length === 1 ? '' : 's');
+}
+
+function renderSearch(){
+  const q = (document.getElementById('search').value || '').toLowerCase().trim();
+  const qt = document.getElementById('searchType').value;
+  const st = document.getElementById('statusFilter').value;
+  const card = document.getElementById('searchResultsCard');
+
+  if(!q && !qt && !st){ card.style.display = 'none'; return; }
+  card.style.display = 'block';
+
+  const matchedF = data.filter(d => {
+    const mq = !q
+      || d.bales == q
+      || (d.formula || '').toLowerCase().includes(q)
+      || (d.plate || '').toLowerCase().includes(q)
+      || (d.truckType || '').toLowerCase().includes(q)
+      || (d.bay || '').toLowerCase().includes(q)
+      || (d.loaders || '').toLowerCase().includes(q)
+      || (d.loadingNotes || '').toLowerCase().includes(q)
+      || (d.dateDisplay || '').toLowerCase().includes(q)
+      || (d.date || '').includes(q);
+    const mt = typeMatches(d.type, qt);
+    const ms = !st || (d.status || 'unfinished') === st;
+    return mq && mt && ms;
+  });
+
+  searchGroups = groupFormulas(matchedF);
+  let html = '';
+  if(matchedF.length > 0){
+    html += '<b>📋 Found: ' + searchGroups.length + ' formula(s) from ' + matchedF.length + ' truck(s)</b>';
+    searchGroups.forEach((g, i) => { html += groupedCard(g, i); });
+  } else {
+    html = '<p>No result</p>';
+  }
+  document.getElementById('searchResults').innerHTML = html;
+}
+
+function show(){
+  updateBadges();
+  renderFormulaList();
+  renderUnfinished();
+  showDates();
+  renderSearch();
+}
+
+/* ============================ Export / Import ============================ */
+function downloadFile(content, name, mime){
+  const blob = new Blob([content], { type: mime });
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(blob),
+    download: name
+  });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+function csvEsc(v){
+  const s = String(v ?? '');
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function rowsForPeriod(from, to){
+  return data.filter(d => {
+    if(!d.date) return false;
+    if(from && d.date < from) return false;
+    if(to && d.date > to) return false;
+    return true;
+  }).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.time || '').localeCompare(b.time || ''));
+}
+function exportPeriod(fmt){
+  const from = document.getElementById('expFrom').value;
+  const to = document.getElementById('expTo').value;
+  if(!from && !to){ alert('Pick a From date and/or a To date first'); return; }
+  const rows = rowsForPeriod(from, to);
+  if(!rows.length){ alert('No trucks in that period'); return; }
+  const label = (from || 'start') + '_to_' + (to || 'end');
+
+  if(fmt === 'json'){
+    downloadFile(JSON.stringify({ formulas: rows }, null, 2), 'trucks_' + label + '.json', 'application/json');
+  } else {
+    const head = ['Date','Time','Plate','Truck Type','Bales','Type','Formula','Bay','Loaders','Invoice','Empty Bales','Seals','Status','Notes'];
+    const lines = [head.join(',')];
+    rows.forEach(d => {
+      lines.push([
+        d.date || '', d.time || '', d.plate || '', d.truckType || '',
+        d.bales || '', typeLabel(d.type), d.formula || '',
+        d.bay || '', d.loaders || '',
+        d.docInvoice ? (d.invoice || '') : '',
+        d.docEmpty ? (d.emptyBales || '') : '',
+        d.docSeals ? (d.seals || '') : '',
+        (d.status || 'unfinished'),
+        d.loadingNotes || ''
+      ].map(csvEsc).join(','));
+    });
+    downloadFile('\ufeff' + lines.join('\n'), 'trucks_' + label + '.csv', 'text/csv');
+  }
+}
+function exportToday(){
+  const t = todayISO();
+  document.getElementById('expFrom').value = t;
+  document.getElementById('expTo').value = t;
+  exportPeriod('csv');
+}
+function exportJSON(){
+  downloadFile(
+    JSON.stringify({ formulas: data }, null, 2),
+    `loading-plans-${new Date().toISOString().slice(0,10)}.json`,
+    'application/json'
+  );
+}
+function importJSON(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const parsed = JSON.parse(e.target.result);
+      const incoming = parsed.formulas || (Array.isArray(parsed) ? parsed : []);
+      incoming.forEach(g => { if(!g.id) g.id = uid(); if(!g.updatedAt) g.updatedAt = 0; if(!g.status) g.status = 'unfinished'; });
+      let added = 0, updated = 0;
+      const merged = [...data];
+      incoming.forEach(g => {
+        const k = entryKey(g);
+        const idx = merged.findIndex(d => entryKey(d) === k);
+        if(idx === -1){ merged.push(g); added++; }
+        else if((g.updatedAt || 0) > (merged[idx].updatedAt || 0)){ merged[idx] = { ...merged[idx], ...g }; updated++; }
+      });
+      data = merged;
+      saveLocal(); show(); scheduleSync();
+      alert(`Imported: ${added} added, ${updated} updated (${incoming.length} total in file)`);
+    } catch(err){ alert('Invalid JSON file: ' + err.message); }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ============================ Boot ============================ */
 loadSettings();
+
 let local = null;
 try{ local = JSON.parse(localStorage.getItem('flourData') || 'null'); }catch(e){ local = null; }
-if(local && local.formulas){ data = local.formulas; } else if(local && local.cars){ data = []; local.cars.forEach(c => { (c.items || []).forEach(it => { data.push({ bales: it.bales, type: it.size, formula: it.formula || '', plate: c.plate, date: c.date, dateDisplay: c.dateDisplay || formatDate(c.date), bay: '', invoice: c.invoice || '', status: 'unfinished' }); }); }); if(local.formulas) data = data.concat(local.formulas); } else if(local && Array.isArray(local)){ data = local; } else { data = [{ bales: "1400", type: "2kg+0.5kg", formula: "1200+400/2", plate: "KDQ 076M", truckType: "Semi Trailer", date: "", dateDisplay: "", bay: "", invoice: "INV 123", status: "unfinished" }]; }
-data.forEach(d => { if(!d.id) d.id = uid(); if(!d.updatedAt) d.updatedAt = 0; if(!d.status) d.status = 'unfinished'; if(!d.truckType) d.truckType = 'Semi Trailer'; });
+
+if(local && local.formulas){
+  data = local.formulas;
+} else if(local && local.cars){
+  data = [];
+  local.cars.forEach(c => {
+    (c.items || []).forEach(it => {
+      data.push({
+        bales: it.bales, type: it.size, title: it.product, formula: it.formula || '',
+        plate: c.plate, date: c.date, dateDisplay: c.dateDisplay || formatDate(c.date),
+        bay: '', invoice: c.invoice || '', status: 'unfinished'
+      });
+    });
+  });
+  if(local.formulas) data = data.concat(local.formulas);
+} else if(local && Array.isArray(local)){
+  data = local;
+} else {
+  data = [{
+    bales: "1400", type: "2kg+0.5kg", formula: "1200+400/2",
+    plate: "KDQ 076M", truckType: "Semi Trailer",
+    date: todayISO(), dateDisplay: formatDate(todayISO()), bay: "", invoice: "INV 123", status: "unfinished"
+  }];
+}
+
+// migration: ensure id, updatedAt, status, truckType
+data.forEach(d => {
+  if(!d.id) d.id = uid();
+  if(!d.updatedAt) d.updatedAt = 0;
+  if(!d.status) d.status = 'unfinished';
+  if(d.truckType === undefined) d.truckType = '';
+});
+
 show();
 updateOfflineUI();
 if(isOnline() && localStorage.getItem('ghUser') && localStorage.getItem('ghToken')) loadFromGitHub();
