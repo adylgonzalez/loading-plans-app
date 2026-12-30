@@ -52,8 +52,6 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 .notesBox{background:#fff3cd;padding:6px 8px;border-radius:6px;margin:4px 0;font-size:13px}
 .breakdownChip{display:inline-block;background:#e8f5e9;color:#0b6e4f;padding:3px 8px;border-radius:12px;font-size:12px;margin:2px;font-weight:bold}
 .docChip{display:inline-block;background:#e3f2fd;color:#1565c0;padding:3px 8px;border-radius:12px;font-size:12px;margin:2px}
-
-/* Product rows */
 .prodRow{display:flex;gap:6px;align-items:center;margin:6px 0;background:#f7fbf8;border:1px solid #cfe8d8;border-radius:8px;padding:6px}
 .prodRow .pName{flex:2;font-weight:bold;color:#0b6e4f;font-size:13px;word-break:break-word}
 .prodRow input{flex:1;margin:0;padding:8px;font-size:14px;width:auto}
@@ -61,13 +59,9 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 .prodSum{font-size:13px;font-weight:bold;margin:6px 0;padding:8px;border-radius:8px}
 .prodSum.ok{background:#e8f5e9;color:#0b6e4f}
 .prodSum.warn{background:#fff3cd;color:#a05a00}
-
-/* History box */
 .historyBox{background:#eef7ff;border:1px solid #1a5276;border-radius:8px;padding:8px;margin:6px 0}
 .historyBox .hTitle{font-size:12px;font-weight:bold;color:#1a5276;margin-bottom:4px}
 .historyBtn{background:#fff;color:#1a5276;border:1px solid #1a5276;text-align:left;padding:8px;font-size:13px;margin:4px 0;width:100%}
-
-/* Calendar */
 .calNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
 .calNav button{width:46px;padding:8px;margin:0;font-size:18px;flex:0 0 46px}
 .calNav .lbl{font-weight:bold;color:#0b6e4f;font-size:16px;text-align:center;flex:1}
@@ -78,8 +72,6 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 .calDay.has{background:#e8f5e9;color:#0b6e4f;font-weight:bold;border-color:#0b6e4f}
 .calDay.sel{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
 .calDay .cnt{position:absolute;top:2px;right:4px;font-size:10px;background:#ff9800;color:#fff;border-radius:9px;padding:0 4px;line-height:14px}
-
-/* Formula list */
 .formulaItem{display:flex;flex-direction:column;gap:6px;border:1px solid #ddd;border-left:6px solid #0b6e4f;border-radius:10px;padding:10px;margin:8px 0;background:#fff}
 .formulaItem .fText{font-size:19px;font-weight:bold;color:#0b6e4f;word-break:break-word}
 .formulaItem .fMeta{font-size:12px;color:#666}
@@ -88,7 +80,6 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 </head>
 <body>
 <div id="offlineBar" class="offlineBar">📴 OFFLINE MODE — Saving to this phone only, will sync when back online</div>
-
 <div class="top">
 <h2>📦 LOADING PLANS</h2>
 <p>2kg = 12 bags | 1kg = 24 bags | 0.5kg = 24 bags</p>
@@ -102,7 +93,6 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 </div>
 <div id="syncStatus" style="font-size:12px;margin-top:8px;opacity:0.9">Ready — saved on this phone</div>
 </div>
-
 <div class="wrap">
 <div class="card">
 <b>🔍 Search Truck / Plate / Formula / Product / Bay / Date</b>
@@ -118,7 +108,6 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 <div class="homeHint">👆 Tap <b>📅 By Date</b> for calendar &amp; truck details, or <b>📋 Saved Formulas</b> for formulas.</div>
 </div>
 
-<!-- ================= BY DATE (CALENDAR) ================= -->
 <div id="dateModal" class="modal"><div class="modalBox">
 <button class="closeBtn" onclick="closeModal('dateModal')">X</button>
 <h3>📅 By Date</h3>
@@ -132,7 +121,6 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 <div id="dateResults"></div>
 </div></div>
 
-<!-- ================= SAVED FORMULAS ================= -->
 <div id="savedModal" class="modal"><div class="modalBox">
 <button class="closeBtn" onclick="closeModal('savedModal')">X</button>
 <h3>📋 Saved Formulas <span class="badge" id="countBadge">0</span></h3>
@@ -141,14 +129,12 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 <div id="list"></div>
 </div></div>
 
-<!-- ================= UNFINISHED ================= -->
 <div id="unfinishedModal" class="modal"><div class="modalBox">
 <button class="closeBtn" onclick="closeModal('unfinishedModal')">X</button>
 <h3>⏳ Unfinished Trucks <span class="unfinishedBadge" id="unfinishedBadge2">0</span></h3>
 <div id="unfinishedList"></div>
 </div></div>
 
-<!-- ================= SYNC / EXPORT ================= -->
 <div id="syncModal" class="modal"><div class="modalBox">
 <button class="closeBtn" onclick="closeModal('syncModal')">X</button>
 <h3>☁️ GitHub Sync</h3>
@@ -157,7 +143,6 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 <input id="ghRepo" value="Loading-Plan">
 <div class="settingsRow"><input id="ghToken" type="password" placeholder="GitHub Token ghp_..." autocomplete="off"><button class="eye" onclick="toggleToken()">👁️</button></div>
 <div class="row"><button class="sync" onclick="saveSettings()">SAVE &amp; SYNC</button><button class="sync" onclick="syncToGitHub()">SYNC NOW</button></div>
-
 <div class="sectionLabel" style="margin-top:16px">📤 Export Trucks by Period</div>
 <div class="row">
   <input id="expFrom" type="date" style="flex:1;margin:6px 0">
@@ -168,7 +153,6 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
   <button class="sync" style="background:#555" onclick="exportPeriod('json')">⬇️ JSON</button>
 </div>
 <button class="sync" style="background:#ff9800;margin-top:6px" onclick="exportToday()">📅 Export Today's Trucks</button>
-
 <div class="sectionLabel" style="margin-top:16px">💾 Full Backup (works offline)</div>
 <div class="row" style="margin-top:6px">
 <button class="sync" style="background:#555" onclick="exportJSON()">⬇️ Export All</button>
@@ -177,13 +161,11 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 <input id="importFile" type="file" accept=".json,application/json" onchange="importJSON(this)" style="display:none">
 </div></div>
 
-<!-- ================= ADD / EDIT TRUCK ================= -->
 <div id="addModal" class="modal"><div class="modalBox">
 <button class="closeBtn" onclick="closeModal('addModal'); resetAddForm();">X</button>
 <h3 id="addModalTitle">➕ Add New Truck / Formula</h3>
 <div id="editingBanner" class="editingBanner" style="display:none">✏️ Editing</div>
 
-<!-- 1. PLATE FIRST -->
 <div class="sectionLabel">1. Number Plate (on top — picks history)</div>
 <input id="plate" list="plateList" placeholder="Number Plate e.g. KDQ 076M" oninput="onPlateChange()" onchange="onPlateChange()" autocomplete="off">
 <datalist id="plateList"></datalist>
@@ -199,14 +181,11 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
   <option value="Other">Other</option>
 </select>
 
-<!-- Truck history / available formulas -->
 <div id="plateHistoryBox"></div>
 
-<!-- 2. TOTAL BALES -->
 <div class="sectionLabel">2. Total Bales</div>
 <input id="bales" type="number" inputmode="numeric" step="1" placeholder="Total Bales e.g. 1400" oninput="onBalesInput()">
 
-<!-- 3. PRODUCTS -->
 <div class="sectionLabel">3. Products Loading (Select multiple + quantities)</div>
 <div class="row" style="align-items:center">
   <select id="productSelect" style="flex:2;margin:6px 0">
@@ -220,14 +199,12 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 
 <textarea id="loadingNotes" rows="2" placeholder="Optional notes — what is loading, instructions, etc." style="margin-top:6px"></textarea>
 
-<!-- 4. FORMULA -->
 <div class="sectionLabel">4. Formula Details</div>
 <select id="savedFormulaSelect" class="formulaSelect" onchange="pickSavedFormula()"><option value="">-- Pick a saved formula or type below --</option></select>
 <div id="savedFormulaHint" class="small">Pick from history / saved formulas or enter manually below</div>
 <textarea id="formula" rows="3" placeholder="Write formula e.g. 1200+400/2 or 46*25" oninput="previewCalc()"></textarea>
 <div id="calcPreview" class="calcPreview">Enter bales + formula to check if it adds up</div>
 
-<!-- 5. DATE / BAY / LOADERS -->
 <div class="sectionLabel">5. Car / Loading Details</div>
 <label class="small"><b>Date &amp; Time (time auto-fills):</b></label>
 <div class="row">
@@ -243,7 +220,6 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 </div>
 <datalist id="loaderList"></datalist>
 
-<!-- 6. DOCS -->
 <div class="sectionLabel">6. Order Type / Documents</div>
 <div class="docRow">
   <label><input type="checkbox" id="docInvoice" onchange="toggleDocFields()"> 📄 Invoice</label>
@@ -260,19 +236,15 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 <button id="cancelEditBtn" style="background:#eee;color:#333;display:none" onclick="cancelEdit()">Cancel Edit - Add as New Instead</button>
 </div></div>
 
-<!-- ================= EDIT FORMULA TEMPLATE ================= -->
 <div id="editFormulaModal" class="modal"><div class="modalBox">
 <button class="closeBtn" onclick="closeModal('editFormulaModal')">X</button>
 <h3>✏️ Edit Formula</h3>
 <p class="small" id="efCount"></p>
-
 <div class="sectionLabel">Total Bales</div>
 <input id="efBales" type="number" inputmode="numeric" step="1" oninput="updateEfPreview()">
-
 <div class="sectionLabel">Formula</div>
 <textarea id="efFormula" rows="3" placeholder="e.g. 46*25 or 1200+400/2" oninput="updateEfPreview()"></textarea>
 <div id="efPreview" class="calcPreview">Enter formula</div>
-
 <div class="row">
   <button onclick="saveFormulaEdit()">💾 SAVE FORMULA</button>
   <button style="background:#eee;color:#333" onclick="closeModal('editFormulaModal')">Cancel</button>
@@ -280,7 +252,6 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 </div></div>
 
 <script>
-/* ============================ Constants ============================ */
 const PRODUCTS = [
   "Ajab HBF 0.5KG",
   "Ajab HBF 1KG",
@@ -308,7 +279,6 @@ const PRODUCTS = [
   "Azad premium HBF 2KG"
 ];
 
-/* ============================ Helpers ============================ */
 function esc(s){
   return String(s ?? '').replace(/[&<>"']/g, c => (
     { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
@@ -344,7 +314,6 @@ function formatDateTime(date, time){
   return time ? dStr + ' ' + time : dStr;
 }
 
-/* ============================ Connectivity ============================ */
 function isOnline(){ return navigator.onLine; }
 function updateOfflineUI(){
   document.getElementById('offlineBar').style.display = isOnline() ? 'none' : 'block';
@@ -357,7 +326,6 @@ window.addEventListener('online', () => {
 });
 window.addEventListener('offline', () => { updateOfflineUI(); });
 
-/* ============================ State ============================ */
 let data = [];
 let fileSha = null;
 let editingId = null;
@@ -390,7 +358,6 @@ function toggleToken(){
   t.type = t.type === 'password' ? 'text' : 'password';
 }
 
-/* ============================ Settings / Sync ============================ */
 function getSettings(){
   return {
     user: document.getElementById('ghUser').value.trim() || localStorage.getItem('ghUser') || '',
@@ -426,14 +393,12 @@ function scheduleSync(){
   syncTimer = setTimeout(() => syncToGitHub(), 8000);
 }
 
-/* ============================ Loaders Management ============================ */
 function loadSavedLoaders(){
   savedLoaders = [];
   try{
     const raw = JSON.parse(localStorage.getItem('savedLoaders') || '[]');
     if(Array.isArray(raw)) savedLoaders = raw;
   }catch(e){}
-  // Harvest loaders from existing trucks
   data.forEach(d => {
     [d.loader1, d.loader2].forEach(n => {
       if(n && !savedLoaders.includes(n)) savedLoaders.push(n);
@@ -446,7 +411,6 @@ function refreshLoaderUI(){
   if(dl) dl.innerHTML = savedLoaders.map(n => `<option value="${esc(n)}"></option>`).join('');
 }
 
-/* ============================ Plate Datalist & Truck History ============================ */
 function getAllPlates(){
   const set = new Set();
   data.forEach(d => { if(d.plate) set.add(d.plate.trim()); });
@@ -475,11 +439,13 @@ function updateHistoryBox(){
   if(!plate && !bales){ box.innerHTML = ''; return; }
 
   let html = '';
+  let hasShown = false;
 
-  // 1) Plate history (filtered by bales if bales entered)
   if(plate){
-    let hist = data.filter(d => (d.plate || '').trim().toLowerCase() === plate);
+    const allHist = data.filter(d => (d.plate || '').trim().toLowerCase() === plate);
+    let hist = allHist;
     if(bales) hist = hist.filter(d => String(d.bales) === String(bales));
+
     const seen = new Map();
     hist.forEach(h => {
       const k = normalizeFormula(h.formula) + '|' + h.bales;
@@ -488,21 +454,24 @@ function updateHistoryBox(){
     const uniq = [...seen.values()].slice(0, 8);
 
     if(uniq.length){
+      hasShown = true;
       html += `<div class="historyBox"><div class="hTitle">🚛 ${esc(plateRaw)} history${bales ? ' for ' + esc(bales) + ' bales' : ''}</div>`;
       uniq.forEach(h => {
         const when = h.dateDisplay || formatDate(h.date) || 'No date';
+        const prodStr = h.products ? '• ' + esc(h.products.map(p => p.name + ':' + p.qty).join(', ')) : '';
         html += `<button type="button" class="historyBtn" onclick="applyTruckHistory('${esc(h.id)}')">
-          <b>${esc(h.formula)}</b> • ${esc(h.bales)} bales ${h.products ? '• ' + esc(h.products.map(p => p.name).join(', ')) : ''}<br>
+          <b>${esc(h.formula)}</b> • ${esc(h.bales)} bales ${prodStr}<br>
           <span class="small">${esc(when)}</span>
         </button>`;
       });
       html += '</div>';
+    } else if(bales && allHist.length){
+      html += `<div class="historyBox"><div class="small">🚛 ${esc(plateRaw)} has no saved formula for ${esc(bales)} bales. Showing saved formulas for ${esc(bales)} bales below:</div></div>`;
     }
   }
 
-  // 2) If bales entered and no plate history for that bales -> show saved formulas for that specific bales
-  if(bales && (!html.length)){
-    let candidates = data.filter(d => String(d.bales) === String(bales));
+  if(bales && !hasShown){
+    const candidates = data.filter(d => String(d.bales) === String(bales));
     const seen = new Map();
     candidates.forEach(h => {
       const k = normalizeFormula(h.formula) + '|' + h.bales;
@@ -513,8 +482,9 @@ function updateHistoryBox(){
     if(uniq.length){
       html += `<div class="historyBox"><div class="hTitle">💾 Saved formulas for ${esc(bales)} bales</div>`;
       uniq.forEach(h => {
+        const prodStr = h.products ? '• ' + esc(h.products.map(p => p.name + ':' + p.qty).join(', ')) : '';
         html += `<button type="button" class="historyBtn" onclick="applyTruckHistory('${esc(h.id)}')">
-          <b>${esc(h.formula)}</b> • ${esc(h.bales)} bales ${h.plate ? '• ' + esc(h.plate) : ''}
+          <b>${esc(h.formula)}</b> • ${esc(h.bales)} bales ${h.plate ? '• ' + esc(h.plate) : ''} ${prodStr}
         </button>`;
       });
       html += '</div>';
@@ -530,7 +500,11 @@ function applyTruckHistory(id){
   const i = findById(id);
   if(i < 0) return;
   const h = data[i];
-  document.getElementById('bales').value = h.bales || '';
+
+  const currentBales = document.getElementById('bales').value.trim();
+  if(!currentBales && h.bales){
+    document.getElementById('bales').value = h.bales || '';
+  }
   document.getElementById('formula').value = h.formula || '';
   if(h.truckType) document.getElementById('truckType').value = h.truckType;
   renderProductRowsFromData(h);
@@ -540,7 +514,6 @@ function applyTruckHistory(id){
   updateHistoryBox();
 }
 
-/* ============================ Products UI ============================ */
 function populateProductSelect(){
   const sel = document.getElementById('productSelect');
   if(!sel) return;
@@ -637,7 +610,6 @@ function getProductsPayload(){
     .map(p => ({ name: p.name, qty: parseFloat(p.qty) }));
 }
 
-/* ============================ Auto time / Docs ============================ */
 function autoFillTime(){
   const date = document.getElementById('date').value;
   const timeEl = document.getElementById('time');
@@ -653,7 +625,6 @@ function toggleDocFields(){
   document.getElementById('docSealsField').style.display = document.getElementById('docSeals').checked ? 'block' : 'none';
 }
 
-/* ============================ Formula math ============================ */
 function calcFormulaTotal(f){
   if(!f) return null;
   const lines = f.split('\n').map(l => l.trim()).filter(Boolean);
@@ -694,7 +665,6 @@ function previewCalc(){
   }
 }
 
-/* ============================ Saved formula picker ============================ */
 function updateAddFormulaDropdown(){
   const sel = document.getElementById('savedFormulaSelect');
   const hint = document.getElementById('savedFormulaHint');
@@ -740,7 +710,8 @@ function pickSavedFormula(){
   const i = findById(sel.value);
   if(i < 0) return;
   const found = data[i];
-  document.getElementById('bales').value = found.bales || '';
+  const currentBales = document.getElementById('bales').value.trim();
+  if(!currentBales) document.getElementById('bales').value = found.bales || '';
   document.getElementById('formula').value = found.formula || '';
   if(found.truckType) document.getElementById('truckType').value = found.truckType;
   renderProductRowsFromData(found);
@@ -749,7 +720,6 @@ function pickSavedFormula(){
   updateHistoryBox();
 }
 
-/* ============================ GitHub ============================ */
 async function loadFromGitHub(){
   if(!isOnline()){ updateOfflineUI(); return; }
   const s = getSettings();
@@ -824,7 +794,6 @@ async function syncToGitHub(){
   }
 }
 
-/* ============================ Rendering ============================ */
 function findById(id){ return data.findIndex(d => d.id === id); }
 
 function sortByStatus(list){
@@ -963,7 +932,6 @@ function groupedCard(g, idx){
   </div>`;
 }
 
-/* ============================ Saved Formulas list ============================ */
 function renderFormulaList(){
   const q = (document.getElementById('formulaSearch').value || '').toLowerCase().trim();
   const groups = groupFormulas(data);
@@ -1043,7 +1011,6 @@ function saveFormulaEdit(){
   saveLocal(); closeModal('editFormulaModal'); show(); scheduleSync();
 }
 
-/* ============================ Unfinished ============================ */
 function renderUnfinished(){
   const items = data.filter(d => (d.status || 'unfinished') === 'unfinished')
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -1053,7 +1020,6 @@ function renderUnfinished(){
   document.getElementById('unfinishedList').innerHTML = html;
 }
 
-/* ============================ Calendar ============================ */
 function calShift(n){
   calM += n;
   if(calM < 0){ calM = 11; calY--; }
@@ -1106,7 +1072,6 @@ function showDates(){
   res.innerHTML = out;
 }
 
-/* ============================ Actions ============================ */
 function toggleGroup(idx){
   const g = searchGroups[idx];
   if(!g) return;
@@ -1144,7 +1109,6 @@ function delFormula(id){
   if(confirm('Delete this truck entry?')){ data.splice(i, 1); saveLocal(); show(); scheduleSync(); }
 }
 
-/* ============================ Add / Edit truck ============================ */
 function resetAddForm(){
   editingId = null;
   currentProducts = [];
@@ -1257,7 +1221,6 @@ function add(){
   );
   if(dup !== -1){ alert('⚠️ Already saved for this plate + date!'); return; }
 
-  // Save loaders to datalist list
   [l1, l2].forEach(n => { if(n && !savedLoaders.includes(n)) savedLoaders.push(n); });
   saveLoadersLocal();
 
@@ -1294,7 +1257,6 @@ function add(){
   closeModal('addModal');
 }
 
-/* ============================ Main render ============================ */
 function updateBadges(){
   const u = data.filter(d => (d.status || 'unfinished') === 'unfinished').length;
   const dates = new Set(data.map(d => d.date).filter(Boolean));
@@ -1350,7 +1312,6 @@ function show(){
   renderSearch();
 }
 
-/* ============================ Export / Import ============================ */
 function downloadFile(content, name, mime){
   const blob = new Blob([content], { type: mime });
   const a = Object.assign(document.createElement('a'), {
@@ -1442,7 +1403,13 @@ function importJSON(input){
   reader.readAsText(file);
 }
 
-/* ============================ Boot ============================ */
+function onBalesInput(){
+  previewCalc();
+  updateProductsSum();
+  updateAddFormulaDropdown();
+  updateHistoryBox();
+}
+
 loadSettings();
 populateProductSelect();
 
@@ -1469,7 +1436,6 @@ if(local && local.formulas){
   data = [];
 }
 
-// migration
 data.forEach(d => {
   if(!d.id) d.id = uid();
   if(!d.updatedAt) d.updatedAt = 0;
