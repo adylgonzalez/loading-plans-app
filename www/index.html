@@ -62,12 +62,10 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 .prodSum.ok{background:#e8f5e9;color:#0b6e4f}
 .prodSum.warn{background:#fff3cd;color:#a05a00}
 
-/* History / Loaders */
+/* History box */
 .historyBox{background:#eef7ff;border:1px solid #1a5276;border-radius:8px;padding:8px;margin:6px 0}
 .historyBox .hTitle{font-size:12px;font-weight:bold;color:#1a5276;margin-bottom:4px}
 .historyBtn{background:#fff;color:#1a5276;border:1px solid #1a5276;text-align:left;padding:8px;font-size:13px;margin:4px 0;width:100%}
-.loaderChips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.loaderChip{background:#e8f5e9;color:#0b6e4f;border:1px solid #0b6e4f;border-radius:16px;padding:6px 10px;font-size:12px;font-weight:bold;cursor:pointer;width:auto;margin:0}
 
 /* Calendar */
 .calNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
@@ -240,15 +238,10 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 
 <label class="small"><b>Loaders (every truck has 2 loaders):</b></label>
 <div class="row">
-  <input id="loader1" list="loaderList" placeholder="Loader 1 e.g. John" oninput="saveLoaderDraft()" style="flex:1;margin:6px 0">
-  <input id="loader2" list="loaderList" placeholder="Loader 2 e.g. Peter" oninput="saveLoaderDraft()" style="flex:1;margin:6px 0">
+  <input id="loader1" list="loaderList" placeholder="Loader 1 e.g. John" style="flex:1;margin:6px 0">
+  <input id="loader2" list="loaderList" placeholder="Loader 2 e.g. Peter" style="flex:1;margin:6px 0">
 </div>
 <datalist id="loaderList"></datalist>
-<div class="loaderChips" id="loaderChips"></div>
-<div class="row">
-  <button type="button" style="background:#1a5276;padding:8px;font-size:12px" onclick="autofillLastLoaders()">↩️ Autofill Last 2 Loaders</button>
-  <button type="button" style="background:#0b6e4f;padding:8px;font-size:12px" onclick="saveCurrentLoadersToList()">💾 Save Loaders</button>
-</div>
 
 <!-- 6. DOCS -->
 <div class="sectionLabel">6. Order Type / Documents</div>
@@ -377,7 +370,7 @@ let formulaGroupsCache = [];
 let searchGroups = [];
 let editingFormulaKey = null;
 let savedLoaders = [];
-let lastLoaderPair = ['', ''];
+let currentProducts = [];
 
 function openModal(id){
   document.getElementById(id).style.display = 'block';
@@ -440,7 +433,7 @@ function loadSavedLoaders(){
     const raw = JSON.parse(localStorage.getItem('savedLoaders') || '[]');
     if(Array.isArray(raw)) savedLoaders = raw;
   }catch(e){}
-  // Also harvest from data
+  // Harvest loaders from existing trucks
   data.forEach(d => {
     [d.loader1, d.loader2].forEach(n => {
       if(n && !savedLoaders.includes(n)) savedLoaders.push(n);
@@ -451,44 +444,6 @@ function loadSavedLoaders(){
 function refreshLoaderUI(){
   const dl = document.getElementById('loaderList');
   if(dl) dl.innerHTML = savedLoaders.map(n => `<option value="${esc(n)}"></option>`).join('');
-
-  const chips = document.getElementById('loaderChips');
-  if(chips){
-    const recent = savedLoaders.slice(-8).reverse();
-    chips.innerHTML = recent.map(n => `<button type="button" class="loaderChip" onclick="pickLoaderName('${esc(n)}')">${esc(n)}</button>`).join('');
-  }
-}
-function pickLoaderName(name){
-  const l1 = document.getElementById('loader1');
-  const l2 = document.getElementById('loader2');
-  if(!l1.value) l1.value = name;
-  else if(!l2.value) l2.value = name;
-  else l2.value = name;
-  saveLoaderDraft();
-}
-function saveLoaderDraft(){
-  const l1 = document.getElementById('loader1').value.trim();
-  const l2 = document.getElementById('loader2').value.trim();
-  if(l1 || l2) lastLoaderPair = [l1, l2];
-}
-function saveCurrentLoadersToList(){
-  const l1 = document.getElementById('loader1').value.trim();
-  const l2 = document.getElementById('loader2').value.trim();
-  let added = 0;
-  [l1, l2].forEach(n => {
-    if(n && !savedLoaders.includes(n)){ savedLoaders.push(n); added++; }
-  });
-  if(l1 || l2) lastLoaderPair = [l1, l2];
-  saveLoadersLocal();
-  refreshLoaderUI();
-  alert(added ? `Saved ${added} loader name(s)` : 'Loaders already saved / empty');
-}
-function autofillLastLoaders(){
-  const l1 = document.getElementById('loader1');
-  const l2 = document.getElementById('loader2');
-  if(!l1.value) l1.value = lastLoaderPair[0] || (savedLoaders[savedLoaders.length-1] || '');
-  if(!l2.value) l2.value = lastLoaderPair[1] || (savedLoaders[savedLoaders.length-2] || '');
-  saveLoaderDraft();
 }
 
 /* ============================ Plate Datalist & Truck History ============================ */
@@ -504,66 +459,71 @@ function refreshPlateDatalist(){
 }
 
 function onPlateChange(){
-  const plate = document.getElementById('plate').value.trim().toLowerCase();
   refreshPlateDatalist();
+  updateHistoryBox();
+  updateAddFormulaDropdown();
+}
+
+function updateHistoryBox(){
   const box = document.getElementById('plateHistoryBox');
   if(!box) return;
 
-  if(!plate){
-    box.innerHTML = '';
-    updateAddFormulaDropdown();
-    return;
-  }
+  const plateRaw = document.getElementById('plate').value.trim();
+  const plate = plateRaw.toLowerCase();
+  const bales = document.getElementById('bales').value.trim();
 
-  const history = data.filter(d => (d.plate || '').trim().toLowerCase() === plate)
-    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if(!plate && !bales){ box.innerHTML = ''; return; }
 
-  if(history.length){
-    // Autofill truck type / loaders from latest history if empty
-    const latest = history[0];
-    const tt = document.getElementById('truckType');
-    if(!tt.value && latest.truckType) tt.value = latest.truckType;
-    const l1 = document.getElementById('loader1');
-    const l2 = document.getElementById('loader2');
-    const histLoaders = [latest.loader1 || '', latest.loader2 || ''];
-    if(!l1.value && histLoaders[0]) l1.value = histLoaders[0];
-    if(!l2.value && histLoaders[1]) l2.value = histLoaders[1];
+  let html = '';
 
-    // Unique history formulas
+  // 1) Plate history (filtered by bales if bales entered)
+  if(plate){
+    let hist = data.filter(d => (d.plate || '').trim().toLowerCase() === plate);
+    if(bales) hist = hist.filter(d => String(d.bales) === String(bales));
     const seen = new Map();
-    history.forEach(h => {
-      const k = h.bales + '|' + normalizeFormula(h.formula);
+    hist.forEach(h => {
+      const k = normalizeFormula(h.formula) + '|' + h.bales;
       if(!seen.has(k)) seen.set(k, h);
     });
     const uniq = [...seen.values()].slice(0, 8);
 
-    let html = `<div class="historyBox"><div class="hTitle">🚛 Truck History for ${esc(history[0].plate)} (${history.length} load${history.length>1?'s':''})</div>`;
-    uniq.forEach(h => {
-      const when = h.dateDisplay || formatDate(h.date) || 'No date';
-      html += `<button type="button" class="historyBtn" onclick="applyTruckHistory('${esc(h.id)}')">
-        <b>${esc(h.formula)}</b> • ${esc(h.bales)} bales ${h.products ? '• ' + esc(h.products.map(p => p.name).join(', ')) : ''}<br>
-        <span class="small">${esc(when)} ${h.loader1 || h.loader2 ? '• 👷 ' + esc([h.loader1,h.loader2].filter(Boolean).join(', ')) : ''}</span>
-      </button>`;
-    });
-    html += '</div>';
-    box.innerHTML = html;
-  } else {
-    // No history -> show available saved formulas
-    const groups = groupFormulas(data).slice(0, 8);
-    let html = `<div class="historyBox"><div class="hTitle">🆕 No history for this plate — Available saved formulas</div>`;
-    if(!groups.length){
-      html += `<div class="small">No saved formulas yet. Enter bales & formula below.</div>`;
-    } else {
-      groups.forEach((g, idx) => {
-        html += `<button type="button" class="historyBtn" onclick="applyAvailableFormula(${idx})">
-          <b>${esc(g.sample.formula)}</b> • ${esc(g.sample.bales)} bales
+    if(uniq.length){
+      html += `<div class="historyBox"><div class="hTitle">🚛 ${esc(plateRaw)} history${bales ? ' for ' + esc(bales) + ' bales' : ''}</div>`;
+      uniq.forEach(h => {
+        const when = h.dateDisplay || formatDate(h.date) || 'No date';
+        html += `<button type="button" class="historyBtn" onclick="applyTruckHistory('${esc(h.id)}')">
+          <b>${esc(h.formula)}</b> • ${esc(h.bales)} bales ${h.products ? '• ' + esc(h.products.map(p => p.name).join(', ')) : ''}<br>
+          <span class="small">${esc(when)}</span>
         </button>`;
       });
+      html += '</div>';
     }
-    html += '</div>';
-    box.innerHTML = html;
   }
-  updateAddFormulaDropdown();
+
+  // 2) If bales entered and no plate history for that bales -> show saved formulas for that specific bales
+  if(bales && (!html.length)){
+    let candidates = data.filter(d => String(d.bales) === String(bales));
+    const seen = new Map();
+    candidates.forEach(h => {
+      const k = normalizeFormula(h.formula) + '|' + h.bales;
+      if(!seen.has(k)) seen.set(k, h);
+    });
+    const uniq = [...seen.values()].slice(0, 12);
+
+    if(uniq.length){
+      html += `<div class="historyBox"><div class="hTitle">💾 Saved formulas for ${esc(bales)} bales</div>`;
+      uniq.forEach(h => {
+        html += `<button type="button" class="historyBtn" onclick="applyTruckHistory('${esc(h.id)}')">
+          <b>${esc(h.formula)}</b> • ${esc(h.bales)} bales ${h.plate ? '• ' + esc(h.plate) : ''}
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += `<div class="historyBox"><div class="small">No saved formula for ${esc(bales)} bales yet.</div></div>`;
+    }
+  }
+
+  box.innerHTML = html;
 }
 
 function applyTruckHistory(id){
@@ -573,24 +533,11 @@ function applyTruckHistory(id){
   document.getElementById('bales').value = h.bales || '';
   document.getElementById('formula').value = h.formula || '';
   if(h.truckType) document.getElementById('truckType').value = h.truckType;
-  if(h.loader1) document.getElementById('loader1').value = h.loader1;
-  if(h.loader2) document.getElementById('loader2').value = h.loader2;
   renderProductRowsFromData(h);
   previewCalc();
   updateProductsSum();
   updateAddFormulaDropdown();
-}
-
-function applyAvailableFormula(idx){
-  const g = groupFormulas(data)[idx];
-  if(!g) return;
-  const d = g.sample;
-  document.getElementById('bales').value = d.bales || '';
-  document.getElementById('formula').value = d.formula || '';
-  renderProductRowsFromData(d);
-  previewCalc();
-  updateProductsSum();
-  updateAddFormulaDropdown();
+  updateHistoryBox();
 }
 
 /* ============================ Products UI ============================ */
@@ -600,8 +547,6 @@ function populateProductSelect(){
   sel.innerHTML = '<option value="">-- Select Product to Add --</option>' +
     PRODUCTS.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
 }
-
-let currentProducts = []; // [{name, qty}]
 
 function renderProductRows(){
   const box = document.getElementById('productsContainer');
@@ -613,7 +558,6 @@ function renderProductRows(){
   }
   box.innerHTML = currentProducts.map((p, idx) => {
     const half = isHalfKgProduct(p.name);
-    const counted = countedQty(p.name, p.qty);
     return `<div class="prodRow">
       <div class="pName">${esc(p.name)} ${half ? '<span style="color:#ff9800">(0.5 → half)</span>' : ''}</div>
       <input type="number" inputmode="numeric" step="1" placeholder="Qty (bags)" value="${esc(p.qty)}" oninput="updateProductQty(${idx}, this.value)">
@@ -627,11 +571,7 @@ function addProductRow(){
   const sel = document.getElementById('productSelect');
   const name = sel.value;
   if(!name){ alert('Pick a product first'); return; }
-  const existing = currentProducts.find(p => p.name === name);
-  if(existing){
-    alert('Product already in list — edit its quantity.');
-    return;
-  }
+  if(currentProducts.find(p => p.name === name)){ alert('Product already in list — edit its quantity.'); return; }
   currentProducts.push({ name: name, qty: '' });
   sel.value = '';
   renderProductRows();
@@ -647,11 +587,8 @@ function removeProductRow(idx){
 function updateProductsSum(){
   const el = document.getElementById('productsSum');
   if(!el) return;
-  if(!currentProducts.length){
-    el.className = 'prodSum';
-    el.innerHTML = '';
-    return;
-  }
+  if(!currentProducts.length){ el.className = 'prodSum'; el.innerHTML = ''; return; }
+
   let countedSum = 0;
   const parts = [];
   currentProducts.forEach(p => {
@@ -765,14 +702,20 @@ function updateAddFormulaDropdown(){
   const bales = document.getElementById('bales').value.trim();
   const plate = document.getElementById('plate').value.trim().toLowerCase();
 
-  let candidates = data;
-  if(plate){
-    const hist = data.filter(d => (d.plate || '').trim().toLowerCase() === plate);
-    if(hist.length) candidates = hist;
+  if(!plate && !bales){
+    sel.innerHTML = '<option value="">-- Enter plate or bales to see formulas --</option>';
+    hint.innerText = 'Enter plate and/or bales';
+    return;
   }
-  if(bales){
-    const byBales = candidates.filter(d => d.bales == bales);
-    if(byBales.length) candidates = byBales;
+
+  let candidates = [];
+  if(plate){
+    let hist = data.filter(d => (d.plate || '').trim().toLowerCase() === plate);
+    if(bales) hist = hist.filter(d => String(d.bales) === String(bales));
+    candidates = hist;
+  }
+  if(!candidates.length && bales){
+    candidates = data.filter(d => String(d.bales) === String(bales));
   }
 
   const seen = new Map();
@@ -787,9 +730,9 @@ function updateAddFormulaDropdown(){
     hint.innerText = 'No saved formula matched. Enter formula below.';
     return;
   }
-  sel.innerHTML = '<option value="">-- Pick from ' + uniques.length + ' saved formula(s) --</option>' +
+  sel.innerHTML = '<option value="">-- Pick from ' + uniques.length + ' formula(s) --</option>' +
     uniques.map(d => `<option value="${esc(d.id)}">${esc(d.formula)} (${esc(d.bales)} bales)</option>`).join('');
-  hint.innerText = 'Found ' + uniques.length + ' formula(s) from ' + (plate && data.some(d => (d.plate||'').toLowerCase() === plate) ? 'this truck history' : 'saved formulas');
+  hint.innerText = 'Found ' + uniques.length + ' formula(s)';
 }
 function pickSavedFormula(){
   const sel = document.getElementById('savedFormulaSelect');
@@ -803,6 +746,7 @@ function pickSavedFormula(){
   renderProductRowsFromData(found);
   previewCalc();
   updateProductsSum();
+  updateHistoryBox();
 }
 
 /* ============================ GitHub ============================ */
@@ -1061,6 +1005,7 @@ function useFormula(idx){
   previewCalc();
   updateProductsSum();
   updateAddFormulaDropdown();
+  updateHistoryBox();
 }
 
 function openEditFormula(idx){
@@ -1223,16 +1168,9 @@ function resetAddForm(){
   document.getElementById('calcPreview').innerHTML = 'Enter bales + formula to check if it adds up';
   document.getElementById('calcPreview').className = 'calcPreview';
   document.getElementById('plateHistoryBox').innerHTML = '';
-  // Autofill last loaders pair if available
-  if(lastLoaderPair[0] || lastLoaderPair[1]){
-    document.getElementById('loader1').value = lastLoaderPair[0] || '';
-    document.getElementById('loader2').value = lastLoaderPair[1] || '';
-  } else if(savedLoaders.length){
-    document.getElementById('loader1').value = savedLoaders[savedLoaders.length-1] || '';
-    document.getElementById('loader2').value = savedLoaders[savedLoaders.length-2] || '';
-  }
   renderProductRows();
   updateAddFormulaDropdown();
+  updateHistoryBox();
   refreshPlateDatalist();
 }
 function openAddFormula(){
@@ -1319,9 +1257,8 @@ function add(){
   );
   if(dup !== -1){ alert('⚠️ Already saved for this plate + date!'); return; }
 
-  // Save loaders to saved list
+  // Save loaders to datalist list
   [l1, l2].forEach(n => { if(n && !savedLoaders.includes(n)) savedLoaders.push(n); });
-  if(l1 || l2) lastLoaderPair = [l1, l2];
   saveLoadersLocal();
 
   const fields = {
@@ -1532,7 +1469,7 @@ if(local && local.formulas){
   data = [];
 }
 
-// migration: ensure id, updatedAt, status, truckType, loader1/loader2
+// migration
 data.forEach(d => {
   if(!d.id) d.id = uid();
   if(!d.updatedAt) d.updatedAt = 0;
