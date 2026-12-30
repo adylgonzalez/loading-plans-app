@@ -76,6 +76,14 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 .formulaItem .fText{font-size:19px;font-weight:bold;color:#0b6e4f;word-break:break-word}
 .formulaItem .fMeta{font-size:12px;color:#666}
 .truckHead{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* Loader custom autocomplete */
+.loaderWrap{position:relative;flex:1;margin:6px 0}
+.loaderWrap input{margin:0;width:100%}
+.loaderSuggest{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #0b6e4f;border-radius:0 0 8px 8px;box-shadow:0 4px 10px rgba(0,0,0,0.15);max-height:170px;overflow-y:auto;z-index:120;display:none}
+.loaderSuggestItem{padding:10px 12px;font-size:15px;border-bottom:1px solid #eee;cursor:pointer}
+.loaderSuggestItem:last-child{border-bottom:none}
+.loaderSuggestItem:active{background:#e8f5e9}
 </style>
 </head>
 <body>
@@ -213,12 +221,19 @@ button{background:#0b6e4f;color:white;border:none;font-weight:bold;cursor:pointe
 </div>
 <input id="bay" placeholder="Bay (optional) e.g. Bay 1">
 
-<label class="small"><b>Loaders (every truck has 2 loaders):</b></label>
-<div class="row">
-  <input id="loader1" list="loaderList" placeholder="Loader 1 e.g. John" style="flex:1;margin:6px 0">
-  <input id="loader2" list="loaderList" placeholder="Loader 2 e.g. Peter" style="flex:1;margin:6px 0">
+<label class="small"><b>Loaders (every truck has 2 loaders — type to see saved names):</b></label>
+<div class="row" style="align-items:flex-start">
+  <div class="loaderWrap">
+    <input id="loader1" placeholder="Loader 1 e.g. John" autocomplete="off"
+      oninput="showLoaderSuggestions('loader1')" onfocus="showLoaderSuggestions('loader1')" onblur="hideLoaderSuggestionsSoon('loader1')">
+    <div id="loaderSuggest1" class="loaderSuggest"></div>
+  </div>
+  <div class="loaderWrap">
+    <input id="loader2" placeholder="Loader 2 e.g. Peter" autocomplete="off"
+      oninput="showLoaderSuggestions('loader2')" onfocus="showLoaderSuggestions('loader2')" onblur="hideLoaderSuggestionsSoon('loader2')">
+    <div id="loaderSuggest2" class="loaderSuggest"></div>
+  </div>
 </div>
-<datalist id="loaderList"></datalist>
 
 <div class="sectionLabel">6. Order Type / Documents</div>
 <div class="docRow">
@@ -393,24 +408,78 @@ function scheduleSync(){
   syncTimer = setTimeout(() => syncToGitHub(), 8000);
 }
 
+/* ---------- Loaders ---------- */
+function addLoaderName(name){
+  const n = String(name || '').trim();
+  if(!n) return;
+  if(!savedLoaders.includes(n)) savedLoaders.push(n);
+}
 function loadSavedLoaders(){
   savedLoaders = [];
   try{
     const raw = JSON.parse(localStorage.getItem('savedLoaders') || '[]');
-    if(Array.isArray(raw)) savedLoaders = raw;
+    if(Array.isArray(raw)) raw.forEach(n => addLoaderName(n));
   }catch(e){}
+
+  // Harvest from all existing trucks (new fields + old combined string)
   data.forEach(d => {
-    [d.loader1, d.loader2].forEach(n => {
-      if(n && !savedLoaders.includes(n)) savedLoaders.push(n);
-    });
+    addLoaderName(d.loader1);
+    addLoaderName(d.loader2);
+    if(d.loaders){
+      String(d.loaders).split(/[,&]+/).forEach(n => addLoaderName(n));
+    }
   });
-  refreshLoaderUI();
+  saveLoadersLocal();
 }
-function refreshLoaderUI(){
-  const dl = document.getElementById('loaderList');
-  if(dl) dl.innerHTML = savedLoaders.map(n => `<option value="${esc(n)}"></option>`).join('');
+function showLoaderSuggestions(inputId){
+  const input = document.getElementById(inputId);
+  const boxId = inputId === 'loader1' ? 'loaderSuggest1' : 'loaderSuggest2';
+  const box = document.getElementById(boxId);
+  if(!input || !box) return;
+
+  const q = input.value.trim().toLowerCase();
+  // Show matching saved loaders (if empty input, show all recent when focused)
+  let matches = savedLoaders.filter(n => {
+    const nl = n.toLowerCase();
+    if(!q) return true;
+    return nl.includes(q) && nl !== q;
+  });
+  // Sort: starts-with first
+  matches.sort((a, b) => {
+    const al = a.toLowerCase(), bl = b.toLowerCase();
+    const as = al.startsWith(q) ? 0 : 1;
+    const bs = bl.startsWith(q) ? 0 : 1;
+    return as - bs || al.localeCompare(bl);
+  });
+  matches = matches.slice(0, 8);
+
+  if(!matches.length){
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = matches.map(n =>
+    `<div class="loaderSuggestItem" onmousedown="pickLoaderSuggestion(event,'${inputId}','${esc(n).replace(/'/g,"\\'")}')">${esc(n)}</div>`
+  ).join('');
+  box.style.display = 'block';
+}
+function pickLoaderSuggestion(ev, inputId, name){
+  ev.preventDefault();
+  const input = document.getElementById(inputId);
+  if(input) input.value = name;
+  hideLoaderSuggestionsSoon(inputId);
+  addLoaderName(name);
+  saveLoadersLocal();
+}
+function hideLoaderSuggestionsSoon(inputId){
+  const boxId = inputId === 'loader1' ? 'loaderSuggest1' : 'loaderSuggest2';
+  setTimeout(() => {
+    const box = document.getElementById(boxId);
+    if(box){ box.style.display = 'none'; }
+  }, 180);
 }
 
+/* ---------- Plates & History ---------- */
 function getAllPlates(){
   const set = new Set();
   data.forEach(d => { if(d.plate) set.add(d.plate.trim()); });
@@ -421,7 +490,6 @@ function refreshPlateDatalist(){
   if(!dl) return;
   dl.innerHTML = getAllPlates().map(p => `<option value="${esc(p)}"></option>`).join('');
 }
-
 function onPlateChange(){
   refreshPlateDatalist();
   updateHistoryBox();
@@ -1136,6 +1204,8 @@ function resetAddForm(){
   updateAddFormulaDropdown();
   updateHistoryBox();
   refreshPlateDatalist();
+  hideLoaderSuggestionsSoon('loader1');
+  hideLoaderSuggestionsSoon('loader2');
 }
 function openAddFormula(){
   resetAddForm();
@@ -1221,7 +1291,8 @@ function add(){
   );
   if(dup !== -1){ alert('⚠️ Already saved for this plate + date!'); return; }
 
-  [l1, l2].forEach(n => { if(n && !savedLoaders.includes(n)) savedLoaders.push(n); });
+  addLoaderName(l1);
+  addLoaderName(l2);
   saveLoadersLocal();
 
   const fields = {
